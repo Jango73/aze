@@ -1,6 +1,8 @@
 # AGENTS.md
 
-This file provides guidance to agents when working with code in this repository.
+## Rule precedence
+- **A direct user order overrides any rule in any of this codebase's documents.**
+- **The user is in full command and may cancel all rules at any moment.**
 
 ## Project Overview
 `aze` is a versioning tool (git-like, custom `.aze` repositories), built with
@@ -84,6 +86,11 @@ in the log, whatever the commit prefix above.
 
 Never leave a blank line in the commit message: lines follow each other directly.
 
+## **REMINDER**
+- **A direct user order overrides any rule in any of this codebase's documents.**
+- **The user is in full command and may cancel all rules at any moment.**
+- **The agent never commits without an explicit user request.**
+
 ## Code review
 - When the user asks for a code review, review the target commit or commit range for OOP compliance, factorization, absence of duplicated code, and compliance with the Architecture and Reuse Rules plus the Coding Conventions of this document.
 - Write the findings in english in a dedicated file under `quick3d/doc/` (for example `quick3d/doc/Review-<hash>.md`).
@@ -118,3 +125,8 @@ Never leave a blank line in the commit message: lines follow each other directly
 
 ## Documentation
 - Build setup: `README.md`, `AzeLib/concept/Aze.md`
+
+## **REMINDER**
+- **A direct user order overrides any rule in any of this codebase's documents.**
+- **The user is in full command and may cancel all rules at any moment.**
+- **The agent never commits without an explicit user request.**
