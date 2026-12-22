@@ -77,8 +77,6 @@ CAzeServerProcessor::CAzeServerProcessor(quint16 iPort, const QHostAddress& tLis
 
 //-------------------------------------------------------------------------------------------------
 
-/************************************************************************/
-
 /*!
     Sets the post-serve hook invoked after each served repository request. \br\br
     The hook receives the served repository folder path and the request
@@ -304,8 +302,6 @@ void CAzeServerProcessor::getContent(CWebContext& tContext, QString& sHead, QStr
 
 //-------------------------------------------------------------------------------------------------
 
-/************************************************************************/
-
 /*!
     Resolves \a lSegments under \a sBasePath into \a sResolvedPath. \br\br
     Rejects empty segments, current and parent folder markers and drive
@@ -348,8 +344,6 @@ bool CAzeServerProcessor::resolveRepositoryPath(const QString& sBasePath, const 
     sResolvedPath = sCandidate;
     return true;
 }
-
-/************************************************************************/
 
 //-------------------------------------------------------------------------------------------------
 

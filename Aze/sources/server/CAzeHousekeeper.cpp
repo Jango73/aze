@@ -29,8 +29,6 @@ CAzeHousekeeper::CAzeHousekeeper(const QString& sRepositoriesBasePath, QObject* 
 
 //-------------------------------------------------------------------------------------------------
 
-/************************************************************************/
-
 /*!
     Destroys a CAzeHousekeeper.
 */
@@ -39,8 +37,6 @@ CAzeHousekeeper::~CAzeHousekeeper()
 }
 
 //-------------------------------------------------------------------------------------------------
-
-/************************************************************************/
 
 /*!
     Runs a threshold-gated best-effort prune for a served request. \br\br
@@ -63,8 +59,6 @@ void CAzeHousekeeper::handleServedRepository(const QString& sRepositoryPath, con
 }
 
 //-------------------------------------------------------------------------------------------------
-
-/************************************************************************/
 
 /*!
     Prunes every repository found under the base folder. \br\br
@@ -109,8 +103,6 @@ void CAzeHousekeeper::sweepRepositories()
 
 //-------------------------------------------------------------------------------------------------
 
-/************************************************************************/
-
 /*!
     Prunes a single folder repository. \br\br
     When \a bGated is true the stored file count gates the sweep, otherwise
@@ -138,8 +130,6 @@ void CAzeHousekeeper::pruneSingleRepository(const QString& sRepositoryPath, bool
 
 //-------------------------------------------------------------------------------------------------
 
-/************************************************************************/
-
 /*!
     Counts stored commit and object files of a repository folder. \br\br
     Returns zero when the folder holds no repository. The count gates the
@@ -166,8 +156,6 @@ int CAzeHousekeeper::countStoredFiles(const QString& sRepositoryPath)
 }
 
 //-------------------------------------------------------------------------------------------------
-
-/************************************************************************/
 
 /*!
     Tells if \a sFolderPath holds a repository. \br\br
