@@ -25,7 +25,9 @@ set(AZELIB_SOURCES
     sources/commands/CLogCommand.cpp
     sources/commands/CListBranchesCommand.cpp
     sources/commands/CListTagsCommand.cpp
+    sources/commands/CMergeAbortCommand.cpp
     sources/commands/CMergeCommand.cpp
+    sources/commands/CMergeContinueCommand.cpp
     sources/commands/CMoveCommand.cpp
     sources/commands/CPatchCommand.cpp
     sources/commands/CPopStashCommand.cpp
@@ -78,7 +80,9 @@ set(AZELIB_HEADERS
     sources/commands/CLogCommand.h
     sources/commands/CListBranchesCommand.h
     sources/commands/CListTagsCommand.h
+    sources/commands/CMergeAbortCommand.h
     sources/commands/CMergeCommand.h
+    sources/commands/CMergeContinueCommand.h
     sources/commands/CMoveCommand.h
     sources/commands/CPatchCommand.h
     sources/commands/CPopStashCommand.h

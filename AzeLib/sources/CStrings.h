@@ -26,6 +26,9 @@ public:
     static const QString s_sItemSeparator;
     static const QString s_sCompressedXMLExtension;
     static const QString s_sDiffChunkHeader;
+    static const QString s_sConflictMarkerStart;
+    static const QString s_sConflictMarkerBase;
+    static const QString s_sConflictMarkerEnd;
 
     static const QString s_sParamAuthor;
     static const QString s_sParamBranch;

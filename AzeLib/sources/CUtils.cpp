@@ -397,9 +397,9 @@ bool CUtils::applyThreeWayMerge(
     // Setup DTL differ
     dtl::Diff3<elem, sequence> diff(Lines1, BaseLines, Lines2);
     diff.enableConflictMarkers(
-                QString("<<<<<<< %1").arg(sTitle1).toStdString(),
-                "|||||||",
-                QString(">>>>>>> %1").arg(sTitle2).toStdString()
+                QString("%1 %2").arg(CStrings::s_sConflictMarkerStart, sTitle1).toStdString(),
+                CStrings::s_sConflictMarkerBase.toStdString(),
+                QString("%1 %2").arg(CStrings::s_sConflictMarkerEnd, sTitle2).toStdString()
                 );
 
     //  Call differ compose and merge
@@ -418,6 +418,26 @@ bool CUtils::applyThreeWayMerge(
     sResult = lReturnValue.join("\n");
 
     return bResult;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Returns true when any line of \a sText begins with a conflict marker.
+*/
+bool CUtils::hasConflictMarkers(const QString& sText)
+{
+    for (const QString& sLine : sText.split("\n"))
+    {
+        if (sLine.startsWith(CStrings::s_sConflictMarkerStart)
+                || sLine.startsWith(CStrings::s_sConflictMarkerBase)
+                || sLine.startsWith(CStrings::s_sConflictMarkerEnd))
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 //-------------------------------------------------------------------------------------------------

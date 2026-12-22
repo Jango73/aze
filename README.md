@@ -208,7 +208,11 @@ Switches to a branch.
 Merges a branch onto the current one.
 ```
     aze merge <branch-name>
+    aze merge --abort
+    aze merge --continue [--message <message>] [--author <author>]
 ```
+* `--abort` : discards a pending conflicted merge and restores the working folder and stage to the pre-merge tip.
+* `--continue` : stages resolved files and commits a pending conflicted merge, keeping both merge parents. Unresolved conflict markers are refused.
 
 ### `save-stash`
 Saves changed files and cleans up the working folder.

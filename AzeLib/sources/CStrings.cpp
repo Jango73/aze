@@ -23,6 +23,9 @@ const QString CStrings::s_sPathIdSeparator                      = "@";
 const QString CStrings::s_sItemSeparator                        = ",";
 const QString CStrings::s_sCompressedXMLExtension               = XMLC_EXTENSION;
 const QString CStrings::s_sDiffChunkHeader                      = "diff --aze";
+const QString CStrings::s_sConflictMarkerStart                  = "<<<<<<<";
+const QString CStrings::s_sConflictMarkerBase                   = "|||||||";
+const QString CStrings::s_sConflictMarkerEnd                    = ">>>>>>>";
 
 const QString CStrings::s_sParamAuthor                          = "author";
 const QString CStrings::s_sParamBranch                          = "branch";

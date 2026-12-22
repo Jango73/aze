@@ -72,7 +72,7 @@
 ## History rewriting and inspection
 - [ ] TODO-057 - Implement a `reset` command which moves the current branch tip to an arbitrary commit with working folder update because `revert` and `clean-up` restore files only from the tip commit.
 - [ ] TODO-058 - Implement a `revert-commit` command which records an inverse commit for a given identifier because the existing `revert` restores working folder files without recording history.
-- [ ] TODO-062 - Add `merge --abort` and `merge --continue` handling around conflict markers because a conflicted merge has no controlled exit or resume path.
+- [x] TODO-062 - Add `merge --abort` and `merge --continue` handling around conflict markers because a conflicted merge has no controlled exit or resume path.
 
 ## Remote collaboration and server
 - [ ] TODO-064 - Add upstream tracking with push of all branches and tags plus guarded force push, and pull of all tracked branches, because `push` and `pull` operate on the current branch only and `push-tag` handles one tag at a time.

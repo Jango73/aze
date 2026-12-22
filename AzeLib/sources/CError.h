@@ -95,7 +95,9 @@ public:
         eTagMoveRefused                       = 0x44,
         eCouldNotRenameBranch                 = 0x45,
         eRequestTooLarge                      = 0x46,
-        eInvalidServerConfiguration           = 0x47
+        eInvalidServerConfiguration           = 0x47,
+        eNoMergeInProgress                    = 0x48,
+        eMergeConflictsUnresolved             = 0x49
     };
 
     Q_ENUM(EErrorCode)

@@ -21,6 +21,9 @@ private slots:
 
     //! Tests merge error paths and conflict resolution
     void testMergeErrorsAndResolution();
+
+    //! Tests merge abort and merge continue handling around conflict markers
+    void testMergeAbortAndContinue();
 };
 
 //-------------------------------------------------------------------------------------------------

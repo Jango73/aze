@@ -101,11 +101,13 @@ public:
     static const char* s_sSwitchVoid;
 
     // Client switches
+    static const char* s_sSwitchAbort;
     static const char* s_sSwitchAdded;
     static const char* s_sSwitchAll;
     static const char* s_sSwitchAllowFileDelete;
     static const char* s_sSwitchAuthor;
     static const char* s_sSwitchClean;
+    static const char* s_sSwitchContinue;
     static const char* s_sSwitchCount;
     static const char* s_sSwitchDeleted;
     static const char* s_sSwitchForce;

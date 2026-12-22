@@ -21,9 +21,11 @@ public:
     void showHelp(QTextStream* pOutStream);
 
     QCommandLineParser      m_tParser;
+    QCommandLineOption      m_oAbort;
     QCommandLineOption      m_oAll;
     QCommandLineOption      m_oLoose;
     QCommandLineOption      m_oClean;
+    QCommandLineOption      m_oContinue;
     QCommandLineOption      m_oModified;
     QCommandLineOption      m_oAdded;
     QCommandLineOption      m_oDeleted;

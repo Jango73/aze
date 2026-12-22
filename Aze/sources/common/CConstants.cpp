@@ -48,11 +48,13 @@ const char* CConstants::s_sSwitchUnstage                    = "unstage";
 //-------------------------------------------------------------------------------------------------
 // Client switches
 
+const char* CConstants::s_sSwitchAbort                      = "abort";
 const char* CConstants::s_sSwitchAdded                      = "added";
 const char* CConstants::s_sSwitchAll                        = "all";
 const char* CConstants::s_sSwitchAllowFileDelete            = "allow-delete";
 const char* CConstants::s_sSwitchAuthor                     = "author";
 const char* CConstants::s_sSwitchClean                      = "clean";
+const char* CConstants::s_sSwitchContinue                   = "continue";
 const char* CConstants::s_sSwitchCount                      = "count";
 const char* CConstants::s_sSwitchDeleted                    = "deleted";
 const char* CConstants::s_sSwitchForce                      = "force";
@@ -154,7 +156,7 @@ void CConstants::initCommandMap()
     s_mHelp[CConstants::s_sSwitchHelp]                  = tr("Shows the help text.");
     s_mHelp[CConstants::s_sSwitchInitRepository]        = tr("Makes the current directory an Aze repository.");
     s_mHelp[CConstants::s_sSwitchLog]                   = tr("Shows a log of a branch.");
-    s_mHelp[CConstants::s_sSwitchMerge]                 = tr("Merges a branch onto the current one.");
+    s_mHelp[CConstants::s_sSwitchMerge]                 = tr("Merges a branch onto the current one. Use --abort to discard a pending merge or --continue to commit resolved conflicts.");
     s_mHelp[CConstants::s_sSwitchMove]                  = tr("Moves some files.");
     s_mHelp[CConstants::s_sSwitchPatch]                 = tr("Apply a patch (diff) to the repository.");
     s_mHelp[CConstants::s_sSwitchPopStash]              = tr("Restores the contents of a stash.");

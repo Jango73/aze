@@ -21,7 +21,9 @@
 #include "commands/CLogCommand.h"
 #include "commands/CListBranchesCommand.h"
 #include "commands/CListTagsCommand.h"
+#include "commands/CMergeAbortCommand.h"
 #include "commands/CMergeCommand.h"
+#include "commands/CMergeContinueCommand.h"
 #include "commands/CMoveCommand.h"
 #include "commands/CPatchCommand.h"
 #include "commands/CPopStashCommand.h"
@@ -368,6 +370,29 @@ CError::EErrorCode CRepository::merge(const QString& sName, bool& bHasConflicts,
 
 //-------------------------------------------------------------------------------------------------
 
+/*!
+    Aborts an in-progress merge, restoring the tip and clearing the stage. \br\br
+    The caller writes the stage file.
+*/
+CError::EErrorCode CRepository::mergeAbort()
+{
+    return CMergeAbortCommand(this).execute();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Finishes an in-progress merge. \br\br
+    \a sAuthor overrides the commit author, \a sMessage overrides the staged merge message
+    when non empty. The caller writes the current branch and the stage file.
+*/
+CError::EErrorCode CRepository::mergeContinue(const QString& sAuthor, const QString& sMessage)
+{
+    return CMergeContinueCommand(this, sAuthor, sMessage).execute();
+}
+
+//-------------------------------------------------------------------------------------------------
+
 CError::EErrorCode CRepository::saveStash(const QString& sMessage)
 {
     return CSaveStashCommand(this, sMessage).execute();
@@ -701,6 +726,67 @@ void CRepository::tellInfo(CError::EErrorCode eCode, const QString& sDetail)
     {
         OUT_INFO(CError::message(eCode, sDetail));
     }
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Returns true when the staging commit carries the parents written by CMergeCommand.
+*/
+bool CRepository::isMergeInProgress()
+{
+    return not m_pStagingCommit.isNull()
+            && m_pStagingCommit->isMerge()
+            && not m_pStagingCommit->parents().isEmpty();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Returns sorted relative names of working folder files containing conflict markers.
+*/
+QStringList CRepository::conflictedFiles()
+{
+    QStringList lConflictedFiles;
+    CCommit* pWorkingDirectory = m_pCommitFunctions->folderAsCommit(this);
+
+    for (const QString& sRelativeName : pWorkingDirectory->files().keys())
+    {
+        QString sContent = CUtils::getTextFileContent(m_pDatabase->composeLocalFileName(sRelativeName));
+
+        if (CUtils::hasConflictMarkers(sContent))
+            lConflictedFiles << sRelativeName;
+    }
+
+    lConflictedFiles.sort();
+
+    return lConflictedFiles;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Returns the union of relative file names in the working folder and the tip commit.
+*/
+QStringList CRepository::workingFolderAndTipFiles()
+{
+    QStringList lFileNames;
+    CCommit* pWorkingDirectory = m_pCommitFunctions->folderAsCommit(this);
+
+    for (const QString& sRelativeName : pWorkingDirectory->files().keys())
+        if (not lFileNames.contains(sRelativeName))
+            lFileNames << sRelativeName;
+
+    if (not m_pTipCommit.isNull())
+    {
+        for (const QString& sRelativeName : m_pTipCommit->files().keys())
+            if (not lFileNames.contains(sRelativeName))
+                lFileNames << sRelativeName;
+    }
+
+    lFileNames.sort();
+
+    return lFileNames;
 }
 
 //-------------------------------------------------------------------------------------------------

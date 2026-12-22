@@ -17,9 +17,11 @@
 
 CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
     : QObject(nullptr)
+    , m_oAbort(QStringList() << CConstants::s_sSwitchAbort, TRT("Abort a pending merge."))
     , m_oAll(QStringList() << CConstants::s_sSwitchAll, TRT("Include all files."))
     , m_oLoose(QStringList() << CConstants::s_sSwitchLoose, TRT("Include loose files."))
     , m_oClean(QStringList() << CConstants::s_sSwitchClean, TRT("Include clean files."))
+    , m_oContinue(QStringList() << CConstants::s_sSwitchContinue, TRT("Continue a pending merge after resolving conflicts."))
     , m_oModified(QStringList() << CConstants::s_sSwitchModified, TRT("Include modified files."))
     , m_oAdded(QStringList() << CConstants::s_sSwitchAdded, TRT("Include added files."))
     , m_oDeleted(QStringList() << CConstants::s_sSwitchDeleted, TRT("Include deleted files."))
@@ -48,9 +50,11 @@ CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
 
     // Set option array
     m_tParser.addOptions({
+                             m_oAbort,
                              m_oAll,
                              m_oLoose,
                              m_oClean,
+                             m_oContinue,
                              m_oModified,
                              m_oAdded,
                               m_oDeleted,

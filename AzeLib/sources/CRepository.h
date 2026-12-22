@@ -161,6 +161,12 @@ public:
     //! Returns eNone, eMergeHasConflicts or the precise failure reason
     CError::EErrorCode merge(const QString& sName, bool& bHasConflicts, bool bAllowFastForward = true);
 
+    //! Aborts the merge recorded in the staging commit, restoring the tip and clearing the stage
+    CError::EErrorCode mergeAbort();
+
+    //! Finishes the merge recorded in the staging commit with the resolved working folder
+    CError::EErrorCode mergeContinue(const QString& sAuthor, const QString& sMessage);
+
     //! Stashes the working directory changes
     CError::EErrorCode saveStash(const QString& sMessage);
 
@@ -256,6 +262,15 @@ public:
 
     //! Places in iDelta the value of delta symbols in sText (if any)
     QString processDeltas(const QString& sText, int& iDelta);
+
+    //! Returns true when the stage carries merge parents from an unfinished merge
+    bool isMergeInProgress();
+
+    //! Returns sorted relative names of working folder files containing conflict markers
+    QStringList conflictedFiles();
+
+    //! Returns the union of relative file names in the working folder and the tip commit
+    QStringList workingFolderAndTipFiles();
 
     //! Returns the diff between tip commit and working directory, if any
     QString diffWorkingDirectory();

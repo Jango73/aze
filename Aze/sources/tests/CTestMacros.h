@@ -29,6 +29,14 @@
     m_sAuthor \
     })
 
+#define COMMIT_RESULT(a, b) \
+    a = exec({ \
+    CConstants::s_sSwitchCommit, \
+    QString("--%1").arg(SILENT_OR_DEBUG), \
+    QString("--%1").arg(CConstants::s_sSwitchMessage), \
+    b \
+    })
+
 #define AMEND(a, b) \
     exec({ \
     CConstants::s_sSwitchAmend, \
@@ -178,6 +186,20 @@
     QString("--%1").arg(SILENT_OR_DEBUG), \
     QString("--%1").arg(CConstants::s_sSwitchNoFastForward), \
     b \
+    })
+
+#define MERGE_ABORT(a) \
+    a = exec({ \
+    CConstants::s_sSwitchMerge, \
+    QString("--%1").arg(SILENT_OR_DEBUG), \
+    QString("--%1").arg(CConstants::s_sSwitchAbort) \
+    })
+
+#define MERGE_CONTINUE(a) \
+    a = exec({ \
+    CConstants::s_sSwitchMerge, \
+    QString("--%1").arg(SILENT_OR_DEBUG), \
+    QString("--%1").arg(CConstants::s_sSwitchContinue) \
     })
 
 #define SAVE_STASH(...) \

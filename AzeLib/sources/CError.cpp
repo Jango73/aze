@@ -86,6 +86,8 @@ QString CError::message(EErrorCode eCode)
     case eCouldNotRenameBranch: return tr("Could not rename branch.");
     case eRequestTooLarge: return tr("Request payload exceeds the server limit: %1.");
     case eInvalidServerConfiguration: return tr("Invalid server configuration: %1.");
+    case eNoMergeInProgress: return tr("There is no merge in progress.");
+    case eMergeConflictsUnresolved: return tr("Resolve conflict markers before finishing the merge.");
     }
 
     return tr("Generic error.");
@@ -178,7 +180,7 @@ CError::EErrorCode CError::fromResultNode(const CXMLNode& xNode)
     if (bOk == false)
         return eGeneric;
 
-    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eInvalidServerConfiguration))
+    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eMergeConflictsUnresolved))
         return static_cast<EErrorCode>(iCode);
 
     return eGeneric;

@@ -406,8 +406,12 @@ Aze::CError::EErrorCode CAzeClient::commit()
     QString sAuthor = m_tArguments.m_tParser.value(m_tArguments.m_oAuthor);
     QString sMessage = m_tArguments.m_tParser.value(m_tArguments.m_oMessage);
 
-    // Commit
-    RETURN_WHEN_ERROR(m_pRepository->commit(sAuthor, sMessage), Aze::CError::eCouldNotCommit);
+    // Commit, preserving the precise engine failure reason
+    Aze::CError::EErrorCode eCommitCode = m_pRepository->commit(sAuthor, sMessage);
+
+    if (eCommitCode != Aze::CError::eNone)
+        return eCommitCode;
+
     RETURN_WHEN_ERROR(m_pRepository->writeCurrentBranch(), Aze::CError::eCouldNotWriteCurrentBranch);
 
     // Clear the stage file
@@ -497,6 +501,46 @@ Aze::CError::EErrorCode CAzeClient::merge()
 {
     // Repository sanity check
     RETURN_WHEN_FALSE(isASainRepository(), Aze::CError::eNotARepository);
+
+    bool bAbort = m_tArguments.m_tParser.isSet(m_tArguments.m_oAbort);
+    bool bContinue = m_tArguments.m_tParser.isSet(m_tArguments.m_oContinue);
+
+    if (bAbort && bContinue)
+    {
+        OUT_ERROR(Aze::CError::message(Aze::CError::eUnknownSwitch, "--abort and --continue cannot be combined"));
+        return Aze::CError::eUnknownSwitch;
+    }
+
+    if (bAbort)
+    {
+        // Abort the pending merge, the engine reports eNoMergeInProgress when none exists
+        Aze::CError::EErrorCode eAbortCode = m_pRepository->mergeAbort();
+
+        if (eAbortCode != Aze::CError::eNone)
+            return eAbortCode;
+
+        RETURN_WHEN_ERROR(m_pRepository->writeStage(), Aze::CError::eCouldNotWriteStage);
+
+        return Aze::CError::eNone;
+    }
+
+    if (bContinue)
+    {
+        // Finish the pending merge with the resolved working folder
+        QString sAuthor = m_tArguments.m_tParser.value(m_tArguments.m_oAuthor);
+        QString sMessage = m_tArguments.m_tParser.value(m_tArguments.m_oMessage);
+        Aze::CError::EErrorCode eContinueCode = m_pRepository->mergeContinue(sAuthor, sMessage);
+
+        if (eContinueCode != Aze::CError::eNone)
+            return eContinueCode;
+
+        RETURN_WHEN_ERROR(m_pRepository->writeCurrentBranch(), Aze::CError::eCouldNotWriteCurrentBranch);
+        RETURN_WHEN_ERROR(m_pRepository->clearStage(), Aze::CError::eCouldNotWriteStage);
+        RETURN_WHEN_ERROR(m_pRepository->writeStage(), Aze::CError::eCouldNotWriteStage);
+
+        return Aze::CError::eNone;
+    }
+
     RETURN_WHEN_FALSE(m_tArguments.m_lFilesAndIds.count() > 0, Aze::CError::eNoBranchNameGiven);
 
     QString sBranchName = m_tArguments.m_lFilesAndIds.takeFirst();

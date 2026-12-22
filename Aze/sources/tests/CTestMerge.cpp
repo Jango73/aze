@@ -504,3 +504,228 @@ void CTestMerge::testMergeErrorsAndResolution()
 }
 
 //-------------------------------------------------------------------------------------------------
+
+/***************************************************************************/
+/*!
+* \brief Tests merge --abort and merge --continue around conflict markers.
+*/
+/***************************************************************************/
+void CTestMerge::testMergeAbortAndContinue()
+{
+    QString sFile1Path = "Files/MergeControl1.txt";
+    QString sFile2Path = "Files/MergeControl2.txt";
+    QString sFile3Path = "Files/MergeControl3.txt";
+    QString sFileContent;
+    QString sResult;
+    QString sTrunkTipId;
+    QString sSideTipId;
+    QString sSecondTrunkTipId;
+
+    QString sBase1("base1\n");
+    QString sBase2("base2\n");
+    QString sBase3("base3\n");
+    QString sTrunk2("base2\nside1\ntrunk2\n");
+    QString sSide2("base2\nside1\nside2\n");
+    QString sSide3("base2\nside1\nside3\n");
+    QString sSideOnly("side-only\n");
+    QString sResolved("base2\nside1\nresolved\n");
+    QString sResolvedAgain("base2\nside1\nresolved-again\n");
+
+    INIT();
+
+    // C1
+    QVERIFY(createFile(sFile1Path, sBase1));
+    QVERIFY(createFile(sFile2Path, sBase2));
+    QVERIFY(createFile(sFile3Path, sBase3));
+    STAGE(sFile1Path);
+    STAGE(sFile2Path);
+    STAGE(sFile3Path);
+    COMMIT("C1");
+
+    // Abort and continue refuse when no merge is in progress
+    MERGE_ABORT(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eNoMergeInProgress));
+    MERGE_CONTINUE(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eNoMergeInProgress));
+
+    // Both switches cannot be combined
+    sResult = exec({
+        CConstants::s_sSwitchMerge,
+        QString("--%1").arg(SILENT_OR_DEBUG),
+        QString("--%1").arg(CConstants::s_sSwitchAbort),
+        QString("--%1").arg(CConstants::s_sSwitchContinue)
+        });
+    QVERIFY(sResult == expectedCode(Aze::CError::eUnknownSwitch));
+
+    // S1 : side branch modifies the second file and replaces the third
+    CREATE_BRANCH("side");
+    SWITCH_TO_BRANCH("side");
+    QVERIFY(createFile(sFile2Path, sSide2));
+    QVERIFY(createFile(sFile3Path, sSideOnly));
+    STAGE(sFile2Path);
+    STAGE(sFile3Path);
+    COMMIT("S1");
+
+    {
+        Aze::CRepository oSideRepository(m_sRootPath);
+        QVERIFY(oSideRepository.ok());
+        sSideTipId = oSideRepository.tipCommit()->id();
+        QVERIFY(not sSideTipId.isEmpty());
+    }
+
+    // T1 : trunk modifies the second file in a diverging way
+    SWITCH_TO_BRANCH("trunk");
+    QVERIFY(createFile(sFile2Path, sTrunk2));
+    STAGE(sFile2Path);
+    COMMIT("T1");
+
+    {
+        Aze::CRepository oTrunkRepository(m_sRootPath);
+        QVERIFY(oTrunkRepository.ok());
+        sTrunkTipId = oTrunkRepository.tipCommit()->id();
+        QVERIFY(not sTrunkTipId.isEmpty());
+    }
+
+    // Conflicted merge leaves clean files merged and markers in the conflicting file
+    MERGE_BRANCH(sResult, "side");
+    QVERIFY(sResult == expectedCode(Aze::CError::eMergeHasConflicts));
+
+    QVERIFY(readFile(sFile1Path, sFileContent));
+    QVERIFY(sFileContent == sBase1);
+    QVERIFY(readFile(sFile3Path, sFileContent));
+    QVERIFY(sFileContent == sSideOnly);
+    QVERIFY(readFile(sFile2Path, sFileContent));
+    QVERIFY(sFileContent.contains("<<<<<<<"));
+    QVERIFY(sFileContent.contains("|||||||"));
+    QVERIFY(sFileContent.contains(">>>>>>>"));
+    QVERIFY(sFileContent.contains("trunk2"));
+    QVERIFY(sFileContent.contains("side2"));
+
+    // Neither plain commit nor merge --continue accepts conflict markers
+    COMMIT_RESULT(sResult, "BAD");
+    QVERIFY(sResult == expectedCode(Aze::CError::eMergeConflictsUnresolved));
+    MERGE_CONTINUE(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eMergeConflictsUnresolved));
+
+    {
+        Aze::CRepository oConflictRepository(m_sRootPath);
+        QVERIFY(oConflictRepository.ok());
+        QVERIFY(oConflictRepository.isMergeInProgress());
+        QVERIFY(oConflictRepository.tipCommit()->id() == sTrunkTipId);
+        QVERIFY(oConflictRepository.conflictedFiles().contains(sFile2Path));
+    }
+
+    // Resolve markers then continue without a separate stage or commit
+    QVERIFY(createFile(sFile2Path, sResolved));
+    MERGE_CONTINUE(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eNone));
+
+    QVERIFY(readFile(sFile2Path, sFileContent));
+    QVERIFY(sFileContent == sResolved);
+    QVERIFY(readFile(sFile3Path, sFileContent));
+    QVERIFY(sFileContent == sSideOnly);
+
+    {
+        Aze::CRepository oMergeRepository(m_sRootPath);
+        QVERIFY(oMergeRepository.ok());
+        QVERIFY(not oMergeRepository.isMergeInProgress());
+        QVERIFY(oMergeRepository.conflictedFiles().isEmpty());
+        QVERIFY(oMergeRepository.checkStatus(QStringList()) == Aze::CEnums::eClean);
+        QVERIFY(oMergeRepository.tipCommit()->isMerge());
+        QVERIFY(oMergeRepository.tipCommit()->message() == "Merge branch side into trunk");
+        QStringList lParents = oMergeRepository.tipCommit()->parents();
+        QVERIFY(lParents.count() == 2);
+        QVERIFY(lParents.contains(sTrunkTipId));
+        QVERIFY(lParents.contains(sSideTipId));
+    }
+
+    // Once finished, both switches refuse again
+    MERGE_CONTINUE(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eNoMergeInProgress));
+    MERGE_ABORT(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eNoMergeInProgress));
+
+    // S2 : side advances past the first merge with a new change in the second file
+    SWITCH_TO_BRANCH("side");
+    QVERIFY(createFile(sFile2Path, sSide3));
+    STAGE(sFile2Path);
+    COMMIT("S2");
+
+    {
+        Aze::CRepository oSideRepository(m_sRootPath);
+        QVERIFY(oSideRepository.ok());
+        sSideTipId = oSideRepository.tipCommit()->id();
+        QVERIFY(not sSideTipId.isEmpty());
+    }
+
+    SWITCH_TO_BRANCH("trunk");
+
+    // T2 creates a second diverging conflict with side
+    QVERIFY(createFile(sFile2Path, sResolvedAgain));
+    STAGE(sFile2Path);
+    COMMIT("T2");
+
+    {
+        Aze::CRepository oTrunkRepository(m_sRootPath);
+        QVERIFY(oTrunkRepository.ok());
+        sSecondTrunkTipId = oTrunkRepository.tipCommit()->id();
+        QVERIFY(not sSecondTrunkTipId.isEmpty());
+    }
+
+    MERGE_BRANCH(sResult, "side");
+    QVERIFY(sResult == expectedCode(Aze::CError::eMergeHasConflicts));
+
+    // Abort restores the working folder and stage to the pre-merge tip
+    MERGE_ABORT(sResult);
+    QVERIFY(sResult == expectedCode(Aze::CError::eNone));
+
+    QVERIFY(readFile(sFile2Path, sFileContent));
+    QVERIFY(sFileContent == sResolvedAgain);
+    QVERIFY(readFile(sFile3Path, sFileContent));
+    QVERIFY(sFileContent == sSideOnly);
+
+    {
+        Aze::CRepository oAbortRepository(m_sRootPath);
+        QVERIFY(oAbortRepository.ok());
+        QVERIFY(not oAbortRepository.isMergeInProgress());
+        QVERIFY(oAbortRepository.tipCommit()->id() == sSecondTrunkTipId);
+        QVERIFY(oAbortRepository.checkStatus(QStringList()) == Aze::CEnums::eClean);
+    }
+
+    // The aborted merge can be retried and finished with a custom message and author
+    MERGE_BRANCH(sResult, "side");
+    QVERIFY(sResult == expectedCode(Aze::CError::eMergeHasConflicts));
+    QVERIFY(createFile(sFile2Path, sResolved));
+
+    sResult = exec({
+        CConstants::s_sSwitchMerge,
+        QString("--%1").arg(SILENT_OR_DEBUG),
+        QString("--%1").arg(CConstants::s_sSwitchContinue),
+        QString("--%1").arg(CConstants::s_sSwitchMessage),
+        "R2",
+        QString("--%1").arg(CConstants::s_sSwitchAuthor),
+        "Resolver"
+        });
+    QVERIFY(sResult == expectedCode(Aze::CError::eNone));
+
+    QVERIFY(readFile(sFile2Path, sFileContent));
+    QVERIFY(sFileContent == sResolved);
+    QVERIFY(readFile(sFile3Path, sFileContent));
+    QVERIFY(sFileContent == sSideOnly);
+
+    {
+        Aze::CRepository oFinalRepository(m_sRootPath);
+        QVERIFY(oFinalRepository.ok());
+        QVERIFY(not oFinalRepository.isMergeInProgress());
+        QVERIFY(oFinalRepository.checkStatus(QStringList()) == Aze::CEnums::eClean);
+        QVERIFY(oFinalRepository.tipCommit()->isMerge());
+        QVERIFY(oFinalRepository.tipCommit()->message() == "R2");
+        QVERIFY(oFinalRepository.tipCommit()->author() == "Resolver");
+        QStringList lParents = oFinalRepository.tipCommit()->parents();
+        QVERIFY(lParents.count() == 2);
+        QVERIFY(lParents.contains(sSecondTrunkTipId));
+        QVERIFY(lParents.contains(sSideTipId));
+    }
+}
+
+//-------------------------------------------------------------------------------------------------

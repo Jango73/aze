@@ -103,8 +103,11 @@ public:
     //! Applies a unified diff to sText (using diff-match-patch)
     static bool applyUnifiedDiff(const QString& sText, const QString& sDiff, QString& sResult);
 
-    //! Applies a unified diff to sText (using diff-match-patch)
+    //! Applies a three-way merge, writing conflict marker blocks on conflicts
     static bool applyThreeWayMerge(const QString& sBase, const QString& sTitle1, const QString& sText1, const QString& sTitle2, const QString& sText2, QString& sResult);
+
+    //! Returns true when sText contains a conflict marker line
+    static bool hasConflictMarkers(const QString& sText);
 
     //! Returns a printable version of sText
     static QString printableUnifiedDiff(const QString& sText);

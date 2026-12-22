@@ -36,6 +36,18 @@ CError::EErrorCode CCommitCommand::execute()
         return CError::eCommitEmpty;
     }
 
+    // Refuse committing conflict markers left by an unfinished merge
+    if (m_pRepository->isMergeInProgress())
+    {
+        QStringList lConflictedFiles = m_pRepository->conflictedFiles();
+
+        if (not lConflictedFiles.isEmpty())
+        {
+            m_pRepository->tellError(CError::eMergeConflictsUnresolved, lConflictedFiles.join(", "));
+            return CError::eMergeConflictsUnresolved;
+        }
+    }
+
     // Create a new commit object
     CCommit* pNewCommit = nullptr;
 
