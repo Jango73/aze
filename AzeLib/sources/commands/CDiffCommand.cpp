@@ -124,7 +124,7 @@ CError::EErrorCode CDiffCommand::execute()
             return CError::eNoSuchFile;
         }
 
-        QString sId2 = m_pRepository->tipCommit()->files()[sObject1];
+        QString sId2 = m_pRepository->tipCommit()->files()[sObject1].id();
 
         if (sId2.isEmpty())
             return CError::eNoSuchFile;

@@ -180,7 +180,7 @@ void CTestDiffPatch::testShow()
         sTipId = oRepository.tipCommit()->id();
         QVERIFY(not sTipId.isEmpty());
         QVERIFY(oRepository.tipCommit()->files().contains(sFilePath));
-        sObjectId = oRepository.tipCommit()->files()[sFilePath];
+        sObjectId = oRepository.tipCommit()->files()[sFilePath].id();
         QVERIFY(not sObjectId.isEmpty());
     }
 

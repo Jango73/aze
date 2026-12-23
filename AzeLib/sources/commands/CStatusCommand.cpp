@@ -8,6 +8,7 @@
 #include "CStatusCommand.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
+#include "../objects/CWorkingFolderWriter.h"
 
 namespace Aze {
 
@@ -68,9 +69,11 @@ CError::EErrorCode CStatusCommand::execute()
         QString sAbsoluteName = m_pRepository->database()->absoluteFileName(sRelativeName);
         QString sStartPathRelativeName = m_pRepository->database()->startRelativeFileName(sAbsoluteName);
 
-        QString sIdInFrom = pFromCommit->files()[sRelativeName];
-        QString sIdInWork = pWorkCommit->files()[sRelativeName];
-        QString sIdInStage = m_pRepository->stagingCommit()->files()[sRelativeName];
+        CFileEntry tFileInFrom = CWorkingFolderWriter::fileForPath(pFromCommit, sRelativeName);
+        CFileEntry tFileInWork = CWorkingFolderWriter::fileForPath(pWorkCommit, sRelativeName);
+        QString sIdInFrom = tFileInFrom.id();
+        QString sIdInWork = tFileInWork.id();
+        QString sIdInStage = CWorkingFolderWriter::fileForPath(m_pRepository->stagingCommit().get(), sRelativeName).id();
 
         CFile file;
         file.setRelativeName(sStartPathRelativeName);
@@ -96,7 +99,7 @@ CError::EErrorCode CStatusCommand::execute()
         }
         else
         {
-            if (sIdInWork != sIdInFrom)
+            if (tFileInWork != tFileInFrom)
             {
                 file.setStatus(CEnums::eModified);
 

@@ -109,12 +109,12 @@ void CPruneCommand::collectReachable(QSet<QString>& sReachableCommits, QSet<QStr
 
     if (not m_pRepository->stagingCommit().isNull())
     {
-        QDictionary mStagedFiles = m_pRepository->stagingCommit()->files();
+        QFileEntryMap mStagedFiles = m_pRepository->stagingCommit()->files();
 
-        for (const QString& sObjectId : mStagedFiles.values())
+        for (const CFileEntry& tFile : mStagedFiles)
         {
-            if (not sObjectId.isEmpty())
-                sReachableObjects << sObjectId;
+            if (not tFile.id().isEmpty())
+                sReachableObjects << tFile.id();
         }
     }
 
@@ -126,10 +126,10 @@ void CPruneCommand::collectReachable(QSet<QString>& sReachableCommits, QSet<QStr
         {
             if (IS_NOT_NULL(pStash->stage()))
             {
-                for (const QString& sObjectId : pStash->stage()->files().values())
+                for (const CFileEntry& tFile : pStash->stage()->files())
                 {
-                    if (not sObjectId.isEmpty())
-                        sReachableObjects << sObjectId;
+                    if (not tFile.id().isEmpty())
+                        sReachableObjects << tFile.id();
                 }
             }
 
@@ -148,10 +148,10 @@ void CPruneCommand::collectReachable(QSet<QString>& sReachableCommits, QSet<QStr
 
         sReachableCommits << sCommitId;
 
-        for (const QString& sObjectId : pCommit->files().values())
+        for (const CFileEntry& tFile : pCommit->files())
         {
-            if (not sObjectId.isEmpty())
-                sReachableObjects << sObjectId;
+            if (not tFile.id().isEmpty())
+                sReachableObjects << tFile.id();
         }
 
         for (const QString& sParentId : pCommit->parents())

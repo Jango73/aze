@@ -1,6 +1,8 @@
 
 // Qt
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 
 // qt-plus
 #include <CXMLNode.h>
@@ -18,6 +20,39 @@
 Aze::CError::EErrorCode CAzeClient::init()
 {
     return m_pRepository->init();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+Aze::CError::EErrorCode CAzeClient::convertGit()
+{
+    QString sFrom = m_tArguments.m_tParser.value(m_tArguments.m_oFrom);
+    if (sFrom.isEmpty())
+        sFrom = QDir::currentPath();
+    else
+        sFrom = QDir::cleanPath(QFileInfo(sFrom).absoluteFilePath());
+
+    QString sTo = m_tArguments.m_tParser.value(m_tArguments.m_oTo);
+    if (not sTo.isEmpty())
+        sTo = QDir::cleanPath(QFileInfo(sTo).absoluteFilePath());
+
+    QString sTargetPath = sTo;
+    if (sTargetPath.isEmpty())
+        sTargetPath = sFrom;
+
+    Aze::CRepository tTargetRepository(
+                sTargetPath, this,
+                m_tArguments.m_tParser.isSet(m_tArguments.m_oSilent),
+                m_tArguments.m_tParser.isSet(m_tArguments.m_oDebug),
+                m_tArguments.m_tParser.isSet(m_tArguments.m_oTextCache));
+
+    if (tTargetRepository.ok())
+    {
+        OUT_ERROR(Aze::CError::message(Aze::CError::eGeneric, "This folder is already an Aze repository."));
+        return Aze::CError::eGeneric;
+    }
+
+    return tTargetRepository.convertFromGit(sFrom, sTo);
 }
 
 //-------------------------------------------------------------------------------------------------

@@ -67,6 +67,18 @@ Makes the current folder an Aze repository.
     aze init
 ```
 
+### `convert-git`
+Converts a Git repository to an Aze repository.
+```
+    aze convert-git [--from <path>] [--to <path>]
+```
+* `--from <path>` : source Git repository path (defaults to the current folder).
+* `--to <path>` : target Aze repository path (defaults to `--from`).
+- Creates the `.aze` structure in the target and imports reachable Git commits, branches and tags.
+- Flattens `/` in Git ref names to `-` and stops on a name collision.
+- Archives `.git` to `<target>/.aze/git-backup.zip` and removes `.git` only after a successful conversion; when `--to` is given and differs from the source path, `.git` is kept.
+- Stops if `<target>/.aze/git-backup.zip` already exists or if the source folder is not a Git repository.
+
 ### `status`
 Shows status of files.
 ```

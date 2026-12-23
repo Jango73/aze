@@ -159,12 +159,14 @@ CError::EErrorCode CMoveCommand::moveSingleFile(const QString& sSourceRelativeNa
         bSourceInStage = m_pRepository->stagingCommit()->files().contains(sSourceRelativeName);
 
     if (bSourceInTip)
-        m_pRepository->stagingCommit()->addFile(m_pRepository->database(), sSourceRelativeName, "", true);
+        m_pRepository->stagingCommit()->addFile(m_pRepository->database(), CFileEntry(sSourceRelativeName, ""), true);
     else if (bSourceInStage)
         m_pRepository->stagingCommit()->removeFile(sSourceRelativeName);
 
     // Reuse the moved content identifier so the target keeps the source history
-    m_pRepository->stagingCommit()->addFile(m_pRepository->database(), sTargetRelativeName, sContentId, true);
+    QString sTargetAbsoluteFileName = m_pRepository->database()->absoluteFileName(sTargetRelativeName);
+    CFileAttributes tTargetAttributes = CFileAttributes::fromLocalFile(sTargetAbsoluteFileName);
+    m_pRepository->stagingCommit()->addFile(m_pRepository->database(), CFileEntry(sTargetRelativeName, sContentId, tTargetAttributes), true);
 
     return CError::eNone;
 }

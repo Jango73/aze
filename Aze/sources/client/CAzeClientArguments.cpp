@@ -36,10 +36,12 @@ CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
     , m_oGraph(QStringList() << "g" << CConstants::s_sSwitchGraph, TRT("Show log as a graph."))
     , m_oNoFastForward(QStringList() << CConstants::s_sSwitchNoFastForward, TRT("Merge without fast forward, creating a merge commit."))
     , m_oDryRun(QStringList() << CConstants::s_sSwitchDryRun, TRT("List unreachable files without deleting them."))
+    , m_oFrom(QStringList() << CConstants::s_sSwitchFrom, TRT("Set the source Git repository path to <from>."), TRT(CConstants::s_sSwitchFrom))
     , m_oRetention(QStringList() << CConstants::s_sSwitchRetention, TRT("Grace period in seconds protecting recent files."), TRT(CConstants::s_sSwitchRetention))
     , m_oSilent(QStringList() << CConstants::s_sSwitchSilent, TRT("Silent mode (no messages)."))
     , m_oDebug(QStringList() << CConstants::s_sSwitchDebug, TRT("Debug mode (tons of messages)."))
     , m_oTextCache(QStringList() << CConstants::s_sSwitchTextCache, TRT("Use text format for the commit cache."))
+    , m_oTo(QStringList() << CConstants::s_sSwitchTo, TRT("Set the target Aze repository path to <to>."), TRT(CConstants::s_sSwitchTo))
     , m_eCommand(CConstants::eCommandNone)
 {
     CConstants::initCommandMap();
@@ -69,10 +71,12 @@ CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
                               m_oGraph,
                               m_oNoFastForward,
                               m_oDryRun,
+                              m_oFrom,
                               m_oRetention,
                                m_oSilent,
                                m_oDebug,
-                               m_oTextCache
+                               m_oTextCache,
+                               m_oTo
                            });
 
     // Finalize option array

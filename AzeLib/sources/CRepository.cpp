@@ -8,6 +8,7 @@
 #include "CUtils.h"
 
 #include "commands/CAmendCommand.h"
+#include "commands/CConvertGitCommand.h"
 #include "commands/CCleanUpCommand.h"
 #include "commands/CCloneCommand.h"
 #include "commands/CCommitCommand.h"
@@ -111,6 +112,20 @@ CError::EErrorCode CRepository::init()
 {
     return CInitRepositoryCommand(this).execute();
 }
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Converts a Git repository to an Aze repository. \br\br
+    \a sFromPath is the source Git repository path; an empty value uses this
+    repository's root path. \a sToPath is the target Aze repository path;
+    an empty value means no separate target was given. \br
+*/
+CError::EErrorCode CRepository::convertFromGit(const QString& sFromPath, const QString& sToPath)
+{
+    return CConvertGitCommand(this, sFromPath, sToPath).execute();
+}
+
 
 /************************************************************************/
 

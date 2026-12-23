@@ -12,6 +12,7 @@ set(AZE_SOURCES
     sources/common/CConstants.cpp
     sources/tests/CTestAze.cpp
     sources/tests/CTestBranch.cpp
+    sources/tests/CTestConvertGit.cpp
     sources/tests/CTestCache.cpp
     sources/tests/CTestDiffPatch.cpp
     sources/tests/CTestFixture.cpp
@@ -35,6 +36,7 @@ set(AZE_HEADERS
     sources/common/CConstants.h
     sources/tests/CTestAze.h
     sources/tests/CTestBranch.h
+    sources/tests/CTestConvertGit.h
     sources/tests/CTestCache.h
     sources/tests/CTestDiffPatch.h
     sources/tests/CTestFixture.h

@@ -15,6 +15,7 @@ set(AZELIB_SOURCES
     sources/commands/CCleanUpCommand.cpp
     sources/commands/CCloneCommand.cpp
     sources/commands/CCommitCommand.cpp
+    sources/commands/CConvertGitCommand.cpp
     sources/commands/CCreateBranchCommand.cpp
     sources/commands/CCreateTagCommand.cpp
     sources/commands/CDeleteBranchCommand.cpp
@@ -53,8 +54,27 @@ set(AZELIB_SOURCES
     sources/objects/CCommit.cpp
     sources/objects/CDatabase.cpp
     sources/objects/CFile.cpp
+    sources/objects/CFileAttributes.cpp
+    sources/objects/CFileEntry.cpp
     sources/objects/CObject.cpp
+    sources/objects/CWorkingFolderWriter.cpp
     sources/objects/CStash.cpp
+    sources/git/CGitBlob.cpp
+    sources/git/CGitCommit.cpp
+    sources/git/CGitLooseObjectSource.cpp
+    sources/git/CGitObject.cpp
+    sources/git/CGitObjectDatabase.cpp
+    sources/git/CGitObjectSource.cpp
+    sources/git/CGitPackObjectSource.cpp
+    sources/git/CGitRef.cpp
+    sources/git/CGitRefStore.cpp
+    sources/git/CGitRepository.cpp
+    sources/git/CGitTag.cpp
+    sources/git/CGitTree.cpp
+    sources/git/CGitTreeEntry.cpp
+    sources/zip/CInflateStream.cpp
+    sources/zip/CZipArchive.cpp
+    sources/zip/CZipArchiveWriter.cpp
 )
 
 set(AZELIB_HEADERS
@@ -70,6 +90,7 @@ set(AZELIB_HEADERS
     sources/commands/CCleanUpCommand.h
     sources/commands/CCloneCommand.h
     sources/commands/CCommitCommand.h
+    sources/commands/CConvertGitCommand.h
     sources/commands/CCreateBranchCommand.h
     sources/commands/CCreateTagCommand.h
     sources/commands/CDeleteBranchCommand.h
@@ -108,8 +129,27 @@ set(AZELIB_HEADERS
     sources/objects/CCommit.h
     sources/objects/CDatabase.h
     sources/objects/CFile.h
+    sources/objects/CFileAttributes.h
+    sources/objects/CFileEntry.h
+    sources/objects/CWorkingFolderWriter.h
     sources/objects/CObject.h
     sources/objects/CStash.h
+    sources/git/CGitBlob.h
+    sources/git/CGitCommit.h
+    sources/git/CGitLooseObjectSource.h
+    sources/git/CGitObject.h
+    sources/git/CGitObjectDatabase.h
+    sources/git/CGitObjectSource.h
+    sources/git/CGitPackObjectSource.h
+    sources/git/CGitRef.h
+    sources/git/CGitRefStore.h
+    sources/git/CGitRepository.h
+    sources/git/CGitTag.h
+    sources/git/CGitTree.h
+    sources/git/CGitTreeEntry.h
+    sources/zip/CInflateStream.h
+    sources/zip/CZipArchive.h
+    sources/zip/CZipArchiveWriter.h
     sources/dtl/dtl/Conflict.hpp
     sources/dtl/dtl/Diff.hpp
     sources/dtl/dtl/Diff3.hpp

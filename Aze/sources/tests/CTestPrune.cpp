@@ -61,7 +61,7 @@ void CTestPrune::testPrune()
         sKeepCommitId = oRepository.tipCommit()->id();
         QVERIFY(not sKeepCommitId.isEmpty());
         QVERIFY(oRepository.tipCommit()->files().contains(sKeepPath));
-        sKeepObjectId = oRepository.tipCommit()->files()[sKeepPath];
+        sKeepObjectId = oRepository.tipCommit()->files()[sKeepPath].id();
         QVERIFY(not sKeepObjectId.isEmpty());
     }
 
@@ -82,7 +82,7 @@ void CTestPrune::testPrune()
         QVERIFY(not sDanglingCommitId.isEmpty());
         QVERIFY(sDanglingCommitId != sKeepCommitId);
         QVERIFY(oRepository.tipCommit()->files().contains(sDanglingPath));
-        sDanglingObjectId = oRepository.tipCommit()->files()[sDanglingPath];
+        sDanglingObjectId = oRepository.tipCommit()->files()[sDanglingPath].id();
         QVERIFY(not sDanglingObjectId.isEmpty());
         QVERIFY(sDanglingObjectId != sKeepObjectId);
     }
@@ -121,7 +121,7 @@ void CTestPrune::testPrune()
         QVERIFY(not sAmendedOldTipId.isEmpty());
         lAmendedParents = oRepository.tipCommit()->parents();
         QVERIFY(oRepository.tipCommit()->files().contains(sAmendPath));
-        sAmendedOldObjectId = oRepository.tipCommit()->files()[sAmendPath];
+        sAmendedOldObjectId = oRepository.tipCommit()->files()[sAmendPath].id();
         QVERIFY(not sAmendedOldObjectId.isEmpty());
         QVERIFY(sAmendedOldObjectId != sKeepObjectId);
         QVERIFY(sAmendedOldObjectId != sDanglingObjectId);
@@ -143,7 +143,7 @@ void CTestPrune::testPrune()
         QVERIFY(oRepository.tipCommit()->parents() == lAmendedParents);
         QCOMPARE(oRepository.tipCommit()->message(), QString("A1-amended"));
         QVERIFY(oRepository.tipCommit()->files().contains(sAmendPath));
-        sAmendedNewObjectId = oRepository.tipCommit()->files()[sAmendPath];
+        sAmendedNewObjectId = oRepository.tipCommit()->files()[sAmendPath].id();
         QVERIFY(not sAmendedNewObjectId.isEmpty());
         QVERIFY(sAmendedNewObjectId != sAmendedOldObjectId);
     }
@@ -200,9 +200,9 @@ void CTestPrune::testPrune()
         QVERIFY(QFile(sAmendedNewObjectFile).exists());
         QCOMPARE(oRepository.tipCommit()->id(), sTrunkTipId);
         QVERIFY(oRepository.tipCommit()->files().contains(sKeepPath));
-        QCOMPARE(oRepository.tipCommit()->files()[sKeepPath], sKeepObjectId);
+        QCOMPARE(oRepository.tipCommit()->files()[sKeepPath].id(), sKeepObjectId);
         QVERIFY(oRepository.tipCommit()->files().contains(sAmendPath));
-        QCOMPARE(oRepository.tipCommit()->files()[sAmendPath], sAmendedNewObjectId);
+        QCOMPARE(oRepository.tipCommit()->files()[sAmendPath].id(), sAmendedNewObjectId);
     }
 
     LOG(sResult);
@@ -224,7 +224,7 @@ void CTestPrune::testPrune()
         QVERIFY(oRepository.ok());
         sGraceCommitId = oRepository.tipCommit()->id();
         QVERIFY(oRepository.tipCommit()->files().contains(sGracePath));
-        sGraceObjectId = oRepository.tipCommit()->files()[sGracePath];
+        sGraceObjectId = oRepository.tipCommit()->files()[sGracePath].id();
     }
 
     SWITCH_TO_BRANCH("trunk");

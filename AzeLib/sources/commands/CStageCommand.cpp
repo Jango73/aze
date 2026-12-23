@@ -51,7 +51,9 @@ CError::EErrorCode CStageCommand::addSingleFile(QString sRelativeFileName)
     if (CUtils::fileExists(m_pRepository->database()->rootPath(), sRelativeFileName))
     {
         QString sId = CUtils::idFromString(sRelativeFileName);
-        m_pRepository->stagingCommit()->addFile(m_pRepository->database(), sRelativeFileName, sId);
+        QString sAbsoluteFileName = m_pRepository->database()->absoluteFileName(sRelativeFileName);
+        CFileAttributes tAttributes = CFileAttributes::fromLocalFile(sAbsoluteFileName);
+        m_pRepository->stagingCommit()->addFile(m_pRepository->database(), CFileEntry(sRelativeFileName, sId, tAttributes));
         return CError::eNone;
     }
     else
@@ -59,7 +61,7 @@ CError::EErrorCode CStageCommand::addSingleFile(QString sRelativeFileName)
         // Check if this is a file deletion
         if (not m_pRepository->tipCommit().isNull() && m_pRepository->tipCommit()->files().contains(sRelativeFileName))
         {
-            m_pRepository->stagingCommit()->addFile(m_pRepository->database(), sRelativeFileName, "");
+            m_pRepository->stagingCommit()->addFile(m_pRepository->database(), CFileEntry(sRelativeFileName, ""));
             return CError::eNone;
         }
 

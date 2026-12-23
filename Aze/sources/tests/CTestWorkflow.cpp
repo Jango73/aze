@@ -240,7 +240,7 @@ void CTestWorkflow::testMove()
         sTipBefore = oBeforeRepository.tipCommit()->id();
         QVERIFY(not sTipBefore.isEmpty());
         QVERIFY(oBeforeRepository.tipCommit()->files().contains(sSourcePath));
-        sObjectBefore = oBeforeRepository.tipCommit()->files()[sSourcePath];
+        sObjectBefore = oBeforeRepository.tipCommit()->files()[sSourcePath].id();
         QVERIFY(not sObjectBefore.isEmpty());
     }
 
@@ -255,7 +255,7 @@ void CTestWorkflow::testMove()
         Aze::CRepository oStagedRepository(m_sRootPath);
         QVERIFY(oStagedRepository.ok());
         QVERIFY(oStagedRepository.stagingCommit()->files().contains(sTargetPath));
-        QCOMPARE(oStagedRepository.stagingCommit()->files()[sTargetPath], sObjectBefore);
+        QCOMPARE(oStagedRepository.stagingCommit()->files()[sTargetPath].id(), sObjectBefore);
     }
 
     COMMIT("M2");
@@ -265,7 +265,7 @@ void CTestWorkflow::testMove()
         QVERIFY(oAfterRepository.ok());
         QVERIFY(not oAfterRepository.tipCommit()->files().contains(sSourcePath));
         QVERIFY(oAfterRepository.tipCommit()->files().contains(sTargetPath));
-        QCOMPARE(oAfterRepository.tipCommit()->files()[sTargetPath], sObjectBefore);
+        QCOMPARE(oAfterRepository.tipCommit()->files()[sTargetPath].id(), sObjectBefore);
         QVERIFY(oAfterRepository.tipCommit()->fileContent(oAfterRepository.database(), sTargetPath) == sContent.toUtf8());
 
         QStringList lParents = oAfterRepository.tipCommit()->parents();
@@ -275,7 +275,7 @@ void CTestWorkflow::testMove()
         Aze::CCommit* pParent = Aze::CCommit::fromId(oAfterRepository.database(), sTipBefore, nullptr);
         QVERIFY(pParent != nullptr);
         QVERIFY(pParent->files().contains(sSourcePath));
-        QCOMPARE(pParent->files()[sSourcePath], sObjectBefore);
+        QCOMPARE(pParent->files()[sSourcePath].id(), sObjectBefore);
         delete pParent;
     }
 

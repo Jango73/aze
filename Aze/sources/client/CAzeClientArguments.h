@@ -40,10 +40,12 @@ public:
     QCommandLineOption      m_oGraph;
     QCommandLineOption      m_oNoFastForward;
     QCommandLineOption      m_oDryRun;
+    QCommandLineOption      m_oFrom;
     QCommandLineOption      m_oRetention;
     QCommandLineOption      m_oSilent;
     QCommandLineOption      m_oDebug;
     QCommandLineOption      m_oTextCache;
+    QCommandLineOption      m_oTo;
     CConstants::ECommand    m_eCommand;
     QStringList             m_lFilesAndIds;
 };

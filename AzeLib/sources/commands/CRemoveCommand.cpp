@@ -55,7 +55,7 @@ CError::EErrorCode CRemoveCommand::removeSingleFile(QString sRelativeFileName)
             // If file removal OK, stage the file
             if (file.remove())
             {
-                m_pRepository->stagingCommit()->addFile(m_pRepository->database(), sRelativeFileName, "");
+                m_pRepository->stagingCommit()->addFile(m_pRepository->database(), CFileEntry(sRelativeFileName, ""));
                 return CError::eNone;
             }
             else

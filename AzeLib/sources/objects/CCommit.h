@@ -14,6 +14,7 @@
 
 // Application
 #include "CObject.h"
+#include "CFileEntry.h"
 #include "../CEnums.h"
 #include "../CStrings.h"
 
@@ -38,7 +39,7 @@ public:
     Q_FAST_PROPERTY(QString, s, message, Message)
     Q_FAST_PROPERTY(QStringList, l, parents, Parents)
     Q_FAST_PROPERTY(QDictionary, m, user, User)
-    Q_FAST_PROPERTY(QDictionary, m, files, Files)
+    Q_FAST_PROPERTY(QFileEntryMap, m, files, Files)
 
 public:
 
@@ -75,10 +76,10 @@ public:
     void addParent(const QString& sParentId);
 
     //!
-    bool addFile(CDatabase* pDatabase, QString sRelativeFileName, QString sId = "", bool bForce = false);
+    bool addFile(CDatabase* pDatabase, const CFileEntry& tFile, bool bForce = false);
 
     //!
-    bool removeFile(QString sRelativeFileName);
+    bool removeFile(const QString& sRelativeFileName);
 
     //!
     bool addCommit(CDatabase* pDatabase, const CCommit* pCommitToAdd);

@@ -577,7 +577,8 @@ CCommit* CCommitFunctions::folderAsCommit(QObject* owner, QString sRootPath)
         {
             QString sAbsoluteFileName = CUtils::absoluteFileName(sRootPath, sFile.relativeName());
             QString sIdentifier = m_pFileHashCache->identifierForFile(sAbsoluteFileName);
-            pNewCommit->addFile(m_pDatabase, sFile.relativeName(), sIdentifier);
+            CFileAttributes tAttributes = CFileAttributes::fromLocalFile(sAbsoluteFileName);
+            pNewCommit->addFile(m_pDatabase, CFileEntry(sFile.relativeName(), sIdentifier, tAttributes));
         }
     }
 

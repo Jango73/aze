@@ -87,6 +87,7 @@ Aze::CError::EErrorCode CAzeClient::run()
     case CConstants::eCommandDiff:              return diff();
     case CConstants::eCommandDump:              return dump();
     case CConstants::eCommandInitRepository:    return init();
+    case CConstants::eCommandConvertGit:        return convertGit();
     case CConstants::eCommandLog:               return log();
     case CConstants::eCommandMerge:             return merge();
     case CConstants::eCommandMove:              return move();

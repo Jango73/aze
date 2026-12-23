@@ -97,7 +97,11 @@ public:
         eRequestTooLarge                      = 0x46,
         eInvalidServerConfiguration           = 0x47,
         eNoMergeInProgress                    = 0x48,
-        eMergeConflictsUnresolved             = 0x49
+        eMergeConflictsUnresolved             = 0x49,
+        eCouldNotConvertFromGit               = 0x4A,
+        eGitBackupAlreadyExists               = 0x4B,
+        eNotAGitRepository                    = 0x4C,
+        eGitObjectMissing                     = 0x4D
     };
 
     Q_ENUM(EErrorCode)

@@ -61,11 +61,8 @@ CXMLNode CCommit::toNode() const
 
     CXMLNode xFiles(CStrings::s_sParamFiles);
     QStringList lFiles;
-    for (QString sFilename : m_mFiles.keys())
-    {
-        QString sText = CUtils::packFileAndId(sFilename, m_mFiles[sFilename]);
-        lFiles << sText;
-    }
+    for (const CFileEntry& tFile : m_mFiles)
+        lFiles << tFile.toString();
     xFiles.setValue(lFiles.join(CStrings::s_sNewLine));
     xNode << xFiles;
 
@@ -96,17 +93,18 @@ void CCommit::addParent(const QString& sParentId)
 
 //-------------------------------------------------------------------------------------------------
 
-bool CCommit::addFile(CDatabase* pDatabase, QString sRelativeFileName, QString sId, bool bForce)
+bool CCommit::addFile(CDatabase* pDatabase, const CFileEntry& tFile, bool bForce)
 {
-    if (not m_mFiles.keys().contains(sRelativeFileName) || bForce)
-    {
-        if (sId.isEmpty())
-        {
-            QString sAbsoluteFileName = pDatabase->absoluteFileName(sRelativeFileName);
-            sId = CUtils::idFromFileContent(sAbsoluteFileName);
-        }
+    QString sRelativeFileName = tFile.relativeFileName();
 
-        m_mFiles[sRelativeFileName] = sId;
+    if (not m_mFiles.contains(sRelativeFileName) || bForce)
+    {
+        CFileEntry tStoredFile(tFile);
+
+        if (tStoredFile.id().isEmpty())
+            tStoredFile.setId(CUtils::idFromFileContent(pDatabase->absoluteFileName(sRelativeFileName)));
+
+        m_mFiles[sRelativeFileName] = tStoredFile;
     }
 
     return true;
@@ -114,13 +112,9 @@ bool CCommit::addFile(CDatabase* pDatabase, QString sRelativeFileName, QString s
 
 //-------------------------------------------------------------------------------------------------
 
-bool CCommit::removeFile(QString sRelativeFileName)
+bool CCommit::removeFile(const QString& sRelativeFileName)
 {
-    if (m_mFiles.keys().contains(sRelativeFileName))
-    {
-        m_mFiles.remove(sRelativeFileName);
-    }
-
+    m_mFiles.remove(sRelativeFileName);
     return true;
 }
 
@@ -135,8 +129,9 @@ bool CCommit::addCommit(CDatabase* pDatabase, const CCommit* pCommitToAdd)
         if (CUtils::fileExists(pDatabase->rootPath(), sRelativeFileName))
         {
             // This file exists in working directory
-            QString sExistingId = m_mFiles[sRelativeFileName];
+            QString sExistingId = m_mFiles.value(sRelativeFileName).id();
             QString sNewId = CUtils::idFromFileContent(sAbsoluteFileName);
+            CFileAttributes tAttributes = CFileAttributes::fromLocalFile(sAbsoluteFileName);
 
             if (sExistingId.isEmpty() || sExistingId != sNewId)
             {
@@ -145,9 +140,12 @@ bool CCommit::addCommit(CDatabase* pDatabase, const CCommit* pCommitToAdd)
 
                 if (not sNewObjectId.isEmpty())
                 {
-                    m_mFiles.remove(sRelativeFileName);
-                    m_mFiles[sRelativeFileName] = sNewObjectId;
+                    m_mFiles[sRelativeFileName] = CFileEntry(sRelativeFileName, sNewObjectId, tAttributes);
                 }
+            }
+            else
+            {
+                m_mFiles[sRelativeFileName] = CFileEntry(sRelativeFileName, sExistingId, tAttributes);
             }
         }
         else
@@ -170,7 +168,7 @@ bool CCommit::addCommit(CDatabase* pDatabase, const CCommit* pCommitToAdd)
 
 QByteArray CCommit::fileContent(CDatabase* pDatabase, QString sFileName)
 {
-    QString sId = m_mFiles[sFileName];
+    QString sId = m_mFiles.value(sFileName).id();
 
     if (pDatabase->fileWithIdExists(sId))
     {
@@ -187,10 +185,7 @@ QByteArray CCommit::fileContent(CDatabase* pDatabase, QString sFileName)
 
 CCommit* CCommit::fromNode(const CXMLNode& xNode, QObject* parent, const QString& sCommitId)
 {
-    QDictionary mFiles;
-    QString sId;
-    QString sFilename;
-
+    QFileEntryMap mFiles;
     CCommit* pCommit = new CCommit(parent);
 
     // Set the id
@@ -220,12 +215,12 @@ CCommit* CCommit::fromNode(const CXMLNode& xNode, QObject* parent, const QString
     CXMLNode xFiles = xNode.getNodeByTagName(CStrings::s_sParamFiles);
     QStringList sLines = xFiles.value().split(CStrings::s_sNewLine);
 
-    for (QString sLine : sLines)
+    for (const QString& sLine : sLines)
     {
-        CUtils::unpackFileAndId(sLine, sFilename, sId);
+        CFileEntry tFile = CFileEntry::fromString(sLine);
 
-        if (not sFilename.isEmpty())
-            mFiles[sFilename] = sId;
+        if (not tFile.relativeFileName().isEmpty())
+            mFiles[tFile.relativeFileName()] = tFile;
     }
     pCommit->setFiles(mFiles);
 

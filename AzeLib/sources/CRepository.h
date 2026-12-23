@@ -91,6 +91,10 @@ public:
     //! Initializes a repository, creating mandatory folders and files
     CError::EErrorCode init();
 
+    //! Converts a Git repository to an Aze repository
+    //! \a sFromPath is the source Git repository path, \a sToPath is the target Aze repository path
+    CError::EErrorCode convertFromGit(const QString& sFromPath = QString(), const QString& sToPath = QString());
+
     //! Clones a repository from a clone response into the target folder
     //! Creates the `.aze` folder and copies branches, commits and objects
     //! sDetail optionally receives message detail (branch name, object identifier)

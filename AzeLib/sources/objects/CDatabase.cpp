@@ -134,14 +134,14 @@ bool CDatabase::init()
     if (not rootDir.exists())
         return false;
 
-    rootDir.mkpath(m_sDataPath);
-    rootDir.mkpath(m_sStashPath);
-    rootDir.mkpath(m_sMergePath);
-    rootDir.mkpath(m_sBranchPath);
-    rootDir.mkpath(m_sCommitPath);
-    rootDir.mkpath(m_sObjectPath);
-    rootDir.mkpath(m_sStashPath);
-    rootDir.mkpath(m_sCachePath);
+    QDir().mkpath(m_sDataPath);
+    QDir().mkpath(m_sStashPath);
+    QDir().mkpath(m_sMergePath);
+    QDir().mkpath(m_sBranchPath);
+    QDir().mkpath(m_sCommitPath);
+    QDir().mkpath(m_sObjectPath);
+    QDir().mkpath(m_sStashPath);
+    QDir().mkpath(m_sCachePath);
 
     return true;
 }

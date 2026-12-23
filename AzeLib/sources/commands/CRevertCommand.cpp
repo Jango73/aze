@@ -7,6 +7,7 @@
 #include "CRevertCommand.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
+#include "../objects/CWorkingFolderWriter.h"
 
 namespace Aze {
 
@@ -77,28 +78,27 @@ CError::EErrorCode CRevertCommand::revertSingleFile(QString sRelativeFileName)
     // Proceed only when there is a tip commit
     if (not m_pRepository->tipCommit().isNull())
     {
-        // Get the id of this file in the tip commit
-        QString sIdInTip = m_pRepository->tipCommit()->files()[sRelativeFileName];
+        CFileEntry tFileInTip = CWorkingFolderWriter::fileForPath(m_pRepository->tipCommit().get(), sRelativeFileName);
+        QString sIdInTip = tFileInTip.id();
 
         // If file exists in tip, copy it from DB if required
         if (not sIdInTip.isEmpty())
         {
-            // Get the id of this file in the working directory
-            QString sIdInWorkingDir = m_pWorkingDirectory->files()[sRelativeFileName];
+            // Get the file in the working directory
+            CFileEntry tFileInWorkingDir = CWorkingFolderWriter::fileForPath(m_pWorkingDirectory, sRelativeFileName);
+            CWorkingFolderWriter tWriter(m_pRepository->database(), this);
 
             // Copy the commited file back to the working directory when required
-            if (sIdInTip != sIdInWorkingDir)
+            if (tFileInTip.id() != tFileInWorkingDir.id())
             {
                 QByteArray baData = m_pRepository->database()->getObject(sIdInTip);
 
                 if (not baData.isEmpty())
-                {
-                    // Write file
-                    CUtils::putBinaryFileContent(
-                                m_pRepository->database()->composeLocalFileName(sRelativeFileName),
-                                baData
-                                );
-                }
+                    tWriter.writeFile(tFileInTip, baData);
+            }
+            else if (tFileInTip.attributes() != tFileInWorkingDir.attributes())
+            {
+                tWriter.applyAttributes(tFileInTip);
             }
         }
         else

@@ -56,6 +56,9 @@ public:
     //! Initializes a repository
     Aze::CError::EErrorCode init();
 
+    //! Converts the current Git repository to an Aze repository
+    Aze::CError::EErrorCode convertGit();
+
     //! Creates a branch
     Aze::CError::EErrorCode createBranch();
 

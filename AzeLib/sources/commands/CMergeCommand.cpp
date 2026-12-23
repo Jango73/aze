@@ -8,6 +8,7 @@
 #include "CMergeCommand.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
+#include "../objects/CWorkingFolderWriter.h"
 
 namespace Aze {
 
@@ -142,14 +143,16 @@ CError::EErrorCode CMergeCommand::execute()
     // No merge commit is created, the current branch tip is moved forward
     if (m_bAllowFastForward && sCommonAncestorId == pToTipCommit->id())
     {
-        for (const QString& sRelativeFileName : pFromTipCommit->files().keys())
+        CWorkingFolderWriter tWriter(m_pRepository->database(), this);
+
+        for (const CFileEntry& tFile : pFromTipCommit->files())
         {
-            QByteArray baData = m_pRepository->database()->getObject(pFromTipCommit->files()[sRelativeFileName]);
+            QByteArray baData = m_pRepository->database()->getObject(tFile.id());
 
             if (baData.isEmpty())
                 return CError::eCouldNotMerge;
 
-            if (not CUtils::putBinaryFileContent(m_pRepository->database()->composeLocalFileName(sRelativeFileName), baData))
+            if (not tWriter.writeFile(tFile, baData))
                 return CError::eCouldNotMerge;
         }
 

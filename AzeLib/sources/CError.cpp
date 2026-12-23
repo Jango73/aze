@@ -88,6 +88,10 @@ QString CError::message(EErrorCode eCode)
     case eInvalidServerConfiguration: return tr("Invalid server configuration: %1.");
     case eNoMergeInProgress: return tr("There is no merge in progress.");
     case eMergeConflictsUnresolved: return tr("Resolve conflict markers before finishing the merge.");
+    case eCouldNotConvertFromGit: return tr("Could not convert Git repository.");
+    case eGitBackupAlreadyExists: return tr("Git backup archive already exists: %1.");
+    case eNotAGitRepository: return tr("This is not a Git repository.");
+    case eGitObjectMissing: return tr("Git object is missing: %1.");
     }
 
     return tr("Generic error.");
@@ -180,7 +184,7 @@ CError::EErrorCode CError::fromResultNode(const CXMLNode& xNode)
     if (bOk == false)
         return eGeneric;
 
-    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eMergeConflictsUnresolved))
+    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eGitObjectMissing))
         return static_cast<EErrorCode>(iCode);
 
     return eGeneric;

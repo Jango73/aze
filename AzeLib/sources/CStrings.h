@@ -75,6 +75,9 @@ public:
     static const QString s_sPathAzeStashPath;
     static const QString s_sPathAzeCachePath;
 
+    static const QString s_sGitFolderName;
+    static const QString s_sGitBackupFileName;
+
     static const QString s_sGeneralInformationFileName;
     static const QString s_sStagingCommitFileName;
     static const QString s_sCacheFileBaseName;

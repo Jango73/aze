@@ -7,6 +7,7 @@
 #include "CCloneCommand.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
+#include "../objects/CWorkingFolderWriter.h"
 
 namespace Aze {
 
@@ -301,22 +302,24 @@ CError::EErrorCode CCloneCommand::checkoutWorkingFolder()
         return CError::eCouldNotClone;
     }
 
-    QDictionary mFiles = pTipCommit->files();
+    QFileEntryMap mFiles = pTipCommit->files();
     delete pTipCommit;
 
-    for (const QString& sRelativeFileName : mFiles.keys())
+    CWorkingFolderWriter tWriter(m_pRepository->database(), this);
+
+    for (const CFileEntry& tFile : mFiles)
     {
-        QByteArray baData = m_pRepository->database()->getObject(mFiles[sRelativeFileName]);
+        QByteArray baData = m_pRepository->database()->getObject(tFile.id());
 
         if (baData.isEmpty())
         {
-            m_sDetail = sRelativeFileName;
+            m_sDetail = tFile.relativeFileName();
             return CError::eCouldNotClone;
         }
 
-        if (not CUtils::putBinaryFileContent(m_pRepository->database()->composeLocalFileName(sRelativeFileName), baData))
+        if (not tWriter.writeFile(tFile, baData))
         {
-            m_sDetail = sRelativeFileName;
+            m_sDetail = tFile.relativeFileName();
             return CError::eCouldNotClone;
         }
     }

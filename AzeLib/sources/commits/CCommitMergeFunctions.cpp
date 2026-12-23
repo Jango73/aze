@@ -8,6 +8,7 @@
 #include "CCommitMergeFunctions.h"
 #include "../CEnums.h"
 #include "../CUtils.h"
+#include "../objects/CWorkingFolderWriter.h"
 
 namespace Aze {
 
@@ -48,9 +49,9 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
     if (IS_NULL(pBaseCommit) || IS_NULL(pFromTipCommit) || IS_NULL(pToTipCommit))
         return CError::eCouldNotMerge;
 
-    QDictionary mBaseFiles = pBaseCommit->files();
-    QDictionary mFromFiles = pFromTipCommit->files();
-    QDictionary mToFiles = pToTipCommit->files();
+    QFileEntryMap mBaseFiles = pBaseCommit->files();
+    QFileEntryMap mFromFiles = pFromTipCommit->files();
+    QFileEntryMap mToFiles = pToTipCommit->files();
 
     QSet<QString> sAllFileNames;
     for (const QString& sName : mBaseFiles.keys())
@@ -61,7 +62,7 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
         sAllFileNames.insert(sName);
 
     // Keep track of merged files
-    QMap<QPair<QString, bool>, QString> mProcessedFiles;    // Maps relative file names to IDs
+    QMap<QPair<QString, bool>, CFileEntry> mProcessedFiles;
 
     for (const QString& sFileName : sAllFileNames)
     {
@@ -69,9 +70,13 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
         bool bInFrom = mFromFiles.contains(sFileName);
         bool bInTo = mToFiles.contains(sFileName);
 
-        QString sIdBase = mBaseFiles.value(sFileName);
-        QString sIdFrom = mFromFiles.value(sFileName);
-        QString sIdTo = mToFiles.value(sFileName);
+        CFileEntry tBaseFile = mBaseFiles.value(sFileName);
+        CFileEntry tFromFile = mFromFiles.value(sFileName);
+        CFileEntry tToFile = mToFiles.value(sFileName);
+
+        QString sIdBase = tBaseFile.id();
+        QString sIdFrom = tFromFile.id();
+        QString sIdTo = tToFile.id();
 
         bool bChangedFrom = (bInFrom != bInBase) || (bInFrom && bInBase && sIdFrom != sIdBase);
         bool bChangedTo = (bInTo != bInBase) || (bInTo && bInBase && sIdTo != sIdBase);
@@ -88,12 +93,13 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
             {
                 QString sFromContent = QString(pFromTipCommit->fileContent(m_pDatabase, sFileName));
                 CUtils::putTextFileContent(sFullLocalName, sFromContent);
-                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = sIdFrom;
+                tFromFile.attributes().applyToLocalFile(sFullLocalName);
+                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = tFromFile;
             }
             else
             {
                 QFile::remove(sFullLocalName);
-                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = "";
+                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = CFileEntry(sFileName, "");
             }
             continue;
         }
@@ -105,12 +111,13 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
             {
                 QString sToContent = QString(pToTipCommit->fileContent(m_pDatabase, sFileName));
                 CUtils::putTextFileContent(sFullLocalName, sToContent);
-                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = sIdTo;
+                tToFile.attributes().applyToLocalFile(sFullLocalName);
+                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = tToFile;
             }
             else
             {
                 QFile::remove(sFullLocalName);
-                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = "";
+                mProcessedFiles[QPair<QString, bool>(sFileName, true)] = CFileEntry(sFileName, "");
             }
             continue;
         }
@@ -120,7 +127,7 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
         if (not bInFrom && not bInTo)
         {
             QFile::remove(sFullLocalName);
-            mProcessedFiles[QPair<QString, bool>(sFileName, true)] = "";
+            mProcessedFiles[QPair<QString, bool>(sFileName, true)] = CFileEntry(sFileName, "");
             continue;
         }
 
@@ -129,7 +136,8 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
         {
             QString sSameContent = QString(pFromTipCommit->fileContent(m_pDatabase, sFileName));
             CUtils::putTextFileContent(sFullLocalName, sSameContent);
-            mProcessedFiles[QPair<QString, bool>(sFileName, true)] = sIdFrom;
+            tFromFile.attributes().applyToLocalFile(sFullLocalName);
+            mProcessedFiles[QPair<QString, bool>(sFileName, true)] = tFromFile;
             continue;
         }
 
@@ -149,7 +157,7 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
             // Deletion against modification never auto merges
             bHasConflicts = true;
             CUtils::putTextFileContent(sFullLocalName, sNewContent);
-            mProcessedFiles[QPair<QString, bool>(sFileName, false)] = "";
+            mProcessedFiles[QPair<QString, bool>(sFileName, false)] = CFileEntry(sFileName, "", CFileAttributes());
             continue;
         }
 
@@ -183,8 +191,10 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
             bHasConflicts = true;
 
         CUtils::putTextFileContent(sFullLocalName, sNewContent);
+        CFileAttributes tMergedAttributes = tBaseFile.attributes();
+        tMergedAttributes.applyToLocalFile(sFullLocalName);
         QString sId = CUtils::idFromByteArray(sNewContent.toUtf8());
-        mProcessedFiles[QPair<QString, bool>(sFileName, bMergeOk)] = sId;
+        mProcessedFiles[QPair<QString, bool>(sFileName, bMergeOk)] = CFileEntry(sFileName, sId, tMergedAttributes);
     }
 
     // Bail out if nothing changed
@@ -200,12 +210,12 @@ CError::EErrorCode CCommitMergeFunctions::threeWayMerge(CCommit* pBaseCommit, CC
     {
         for (QPair<QString, bool> pFile : mProcessedFiles.keys())
         {
-            QString sKey = mProcessedFiles[pFile];
+            CFileEntry tFile = mProcessedFiles[pFile];
 
             // Stage only if merge ok
             if (pFile.second)
             {
-                pStagingCommit->addFile(m_pDatabase, pFile.first, sKey, true);
+                pStagingCommit->addFile(m_pDatabase, tFile, true);
             }
         }
     }

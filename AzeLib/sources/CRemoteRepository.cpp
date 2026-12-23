@@ -463,9 +463,9 @@ QSet<QString> CRemoteRepository::referencedObjectIds(const QStringList& lCommitI
     QList<CCommit*> lCommits = m_pLocalRepository->commitFunctions()->loadCommitList(lCommitIds, nullptr);
 
     for (CCommit* pCommit : lCommits)
-        for (QString sObjectId : pCommit->files().values())
-            if (not sObjectId.isEmpty())
-                lObjectIds << sObjectId;
+        for (const CFileEntry& tFile : pCommit->files())
+            if (not tFile.id().isEmpty())
+                lObjectIds << tFile.id();
 
     qDeleteAll(lCommits);
 
@@ -486,8 +486,9 @@ void CRemoteRepository::appendCommitAndObjectNodes(CXMLNode& xResponse, const QS
         xCommit.attributes()[CStrings::s_sParamId] = pCommit->id();
         xResponse << xCommit;
 
-        for (QString sObjectId : pCommit->files().values())
+        for (const CFileEntry& tFile : pCommit->files())
         {
+            QString sObjectId = tFile.id();
             if (not sObjectId.isEmpty()
                     and not lKnownObjectIds.contains(sObjectId)
                     and not lSentObjectIds.contains(sObjectId))

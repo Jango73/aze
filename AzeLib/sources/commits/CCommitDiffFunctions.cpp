@@ -8,6 +8,7 @@
 #include "CCommitDiffFunctions.h"
 #include "../CEnums.h"
 #include "../CUtils.h"
+#include "../objects/CFileAttributes.h"
 
 namespace Aze {
 
@@ -210,7 +211,7 @@ void CCommitDiffFunctions::diffText(QString& sOutput, const QString& sFileName, 
 CError::EErrorCode CCommitDiffFunctions::applyDiff(const QString& sFullDiff, bool bAddToStage, CCommit* pStagingCommit)
 {
     // Keep track of merged files
-    QDictionary mProcessedFiles;
+    QFileEntryMap mProcessedFiles;
     QStringList mMovedFiles;
 
     // Get a list of diffs per file
@@ -254,19 +255,18 @@ CError::EErrorCode CCommitDiffFunctions::applyDiff(const QString& sFullDiff, boo
             return CError::eCouldNotApplyPatch;
         }
 
+        CFileAttributes tAttributes = CFileAttributes::fromLocalFile(sFullSourceName);
         CUtils::putTextFileContent(sFullTargetName, sNewContent);
+        tAttributes.applyToLocalFile(sFullTargetName);
         QString sId = CUtils::idFromByteArray(sNewContent.toUtf8());
-        mProcessedFiles[sFileName] = sId;
+        mProcessedFiles[sFileName] = CFileEntry(sFileName, sId, tAttributes);
     }
 
     // Stage the merged files
     if (bAddToStage && IS_NOT_NULL(pStagingCommit))
     {
-        for (QString sFileName : mProcessedFiles.keys())
-        {
-            QString sId = mProcessedFiles[sFileName];
-            pStagingCommit->addFile(m_pDatabase, sFileName, sId);
-        }
+        for (const CFileEntry& tFile : mProcessedFiles)
+            pStagingCommit->addFile(m_pDatabase, tFile);
     }
 
     // Move the merged files
@@ -288,6 +288,8 @@ CError::EErrorCode CCommitDiffFunctions::applyDiff(const QString& sFullDiff, boo
 
             mMovedFiles << sFullSourceName;
         }
+
+        mProcessedFiles[sFileName].attributes().applyToLocalFile(sFullTargetName);
     }
 
     m_pFileHashCache->clear();

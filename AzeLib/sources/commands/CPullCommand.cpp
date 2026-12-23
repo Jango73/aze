@@ -8,6 +8,7 @@
 #include "CPullCommand.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
+#include "../objects/CWorkingFolderWriter.h"
 
 namespace Aze {
 
@@ -368,22 +369,24 @@ CError::EErrorCode CPullCommand::checkoutTipFiles(const QString& sTipId)
         return CError::ePullRequestInvalid;
     }
 
-    QDictionary mFiles = pTipCommit->files();
+    QFileEntryMap mFiles = pTipCommit->files();
     delete pTipCommit;
 
-    for (const QString& sRelativeFileName : mFiles.keys())
+    CWorkingFolderWriter tWriter(pDatabase, this);
+
+    for (const CFileEntry& tFile : mFiles)
     {
-        QByteArray baData = pDatabase->getObject(mFiles[sRelativeFileName]);
+        QByteArray baData = pDatabase->getObject(tFile.id());
 
         if (baData.isEmpty())
         {
-            m_sDetail = sRelativeFileName;
+            m_sDetail = tFile.relativeFileName();
             return CError::eObjectStoreFailed;
         }
 
-        if (not CUtils::putBinaryFileContent(pDatabase->composeLocalFileName(sRelativeFileName), baData))
+        if (not tWriter.writeFile(tFile, baData))
         {
-            m_sDetail = sRelativeFileName;
+            m_sDetail = tFile.relativeFileName();
             return CError::eObjectStoreFailed;
         }
     }
