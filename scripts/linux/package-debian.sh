@@ -16,7 +16,7 @@ MODE="auto"
 
 usage() {
   cat <<'USAGE'
-Usage: ./package-deb.sh [--debhelper|--staging]
+Usage: ./package-debian.sh [--debhelper|--staging]
   --debhelper  Build with dpkg-buildpackage + debhelper (needs: sudo apt install debhelper)
   --staging    Build with dpkg-deb only (works with the current dependencies)
 USAGE
@@ -49,15 +49,15 @@ ARCHITECTURE="$(dpkg --print-architecture)"
 
 build_with_debhelper() {
   if ! command -v dh >/dev/null 2>&1; then
-    echo "[package-deb] debhelper not found, install it first:" >&2
-    echo "[package-deb]   sudo apt install debhelper devscripts" >&2
+    echo "[package-debian] debhelper not found, install it first:" >&2
+    echo "[package-debian]   sudo apt install debhelper devscripts" >&2
     exit "${EXIT_FAILURE}"
   fi
 
   cd "${PROJECT_ROOT_FOLDER}"
   dpkg-buildpackage -us -uc -b
-  echo "[package-deb] Built package, install it with:"
-  echo "[package-deb]   sudo apt install ./aze_${VERSION}_${ARCHITECTURE}.deb"
+  echo "[package-debian] Built package, install it with:"
+  echo "[package-debian]   sudo apt install ./aze_${VERSION}_${ARCHITECTURE}.deb"
 }
 
 build_with_staging() {
@@ -66,13 +66,13 @@ build_with_staging() {
 
   # Clean build: incremental builds do not recompile objects when only
   # CMake settings or VERSION change, which would embed stale data.
-  echo "[package-deb] Cleaning previous build..."
+  echo "[package-debian] Cleaning previous build..."
   "${SCRIPT_FOLDER}/clean.sh" --release
 
-  echo "[package-deb] Building (Release)..."
+  echo "[package-debian] Building (Release)..."
   "${SCRIPT_FOLDER}/build.sh" --release
 
-  echo "[package-deb] Staging files..."
+  echo "[package-debian] Staging files..."
   rm -rf "${STAGE_FOLDER}"
   mkdir -p "${STAGE_FOLDER}/DEBIAN" "${PROJECT_ROOT_FOLDER}/tmp"
   DESTDIR="${STAGE_FOLDER}" cmake --install "${PROJECT_ROOT_FOLDER}/build-release" --prefix /usr
@@ -97,8 +97,8 @@ CONTROL_EOF
 
   dpkg-deb --build "${STAGE_FOLDER}" "${OUTPUT_FILE}"
 
-  echo "[package-deb] Built ${OUTPUT_FILE}, install it with:"
-  echo "[package-deb]   sudo apt install ${OUTPUT_FILE}"
+  echo "[package-debian] Built ${OUTPUT_FILE}, install it with:"
+  echo "[package-debian]   sudo apt install ${OUTPUT_FILE}"
 }
 
 if [[ "${MODE}" == "debhelper" ]]; then
