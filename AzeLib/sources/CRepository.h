@@ -42,6 +42,7 @@ public:
     Q_FAST_PROPERTY(bool, b, ok, Ok)
     Q_FAST_PROPERTY(bool, b, silent, Silent)
     Q_FAST_PROPERTY(bool, b, debug, Debug)
+    Q_FAST_PROPERTY(bool, b, errorReported, ErrorReported)
     Q_FAST_PROPERTY(CEnums::EFileStatus, e, status, Status)
     Q_FAST_PROPERTY(CDatabase*, p, database, Database)
     Q_FAST_PROPERTY(CRemoteHostInfo*, p, remoteHostInfo, RemoteHostInfo)

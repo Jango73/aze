@@ -37,7 +37,7 @@ Aze::CError::EErrorCode CAzeClient::pull()
 
     if (ePullCode != Aze::CError::eNone && ePullCode != Aze::CError::eMergeHasConflicts)
     {
-        OUT_ERROR(Aze::CError::message(ePullCode, sDetail));
+        reportError(ePullCode, sDetail);
     }
 
     return ePullCode;
@@ -77,7 +77,7 @@ Aze::CError::EErrorCode CAzeClient::push()
 
     if (eBuildCode != Aze::CError::eNone)
     {
-        OUT_ERROR(Aze::CError::message(eBuildCode, sDetail));
+        reportError(eBuildCode, sDetail);
 
         return eBuildCode;
     }
@@ -97,7 +97,7 @@ Aze::CError::EErrorCode CAzeClient::pullTag()
 
     if (m_tArguments.m_lFilesAndIds.count() == 0)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoTagNameGiven));
+        reportError(Aze::CError::eNoTagNameGiven);
         return Aze::CError::eNoTagNameGiven;
     }
 
@@ -121,7 +121,7 @@ Aze::CError::EErrorCode CAzeClient::pullTag()
 
     if (ePullCode != Aze::CError::eNone && ePullCode != Aze::CError::eMergeHasConflicts)
     {
-        OUT_ERROR(Aze::CError::message(ePullCode, sDetail));
+        reportError(ePullCode, sDetail);
     }
 
     return ePullCode;
@@ -135,7 +135,7 @@ Aze::CError::EErrorCode CAzeClient::pushTag()
 
     if (m_tArguments.m_lFilesAndIds.count() == 0)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoTagNameGiven));
+        reportError(Aze::CError::eNoTagNameGiven);
         return Aze::CError::eNoTagNameGiven;
     }
 
@@ -150,7 +150,7 @@ Aze::CError::EErrorCode CAzeClient::pushTag()
 
     if (eAnnounceBuildCode != Aze::CError::eNone)
     {
-        OUT_ERROR(Aze::CError::message(eAnnounceBuildCode, sDetail));
+        reportError(eAnnounceBuildCode, sDetail);
 
         return eAnnounceBuildCode;
     }
@@ -170,7 +170,7 @@ Aze::CError::EErrorCode CAzeClient::pushTag()
 
         if (eFallbackBuildCode != Aze::CError::eNone)
         {
-            OUT_ERROR(Aze::CError::message(eFallbackBuildCode, sDetail));
+            reportError(eFallbackBuildCode, sDetail);
 
             return eFallbackBuildCode;
         }
@@ -185,7 +185,7 @@ Aze::CError::EErrorCode CAzeClient::pushTag()
 
     if (eBuildCode != Aze::CError::eNone)
     {
-        OUT_ERROR(Aze::CError::message(eBuildCode, sDetail));
+        reportError(eBuildCode, sDetail);
 
         return eBuildCode;
     }
@@ -204,7 +204,7 @@ Aze::CError::EErrorCode CAzeClient::clone()
     // A target folder is mandatory, it is created when missing
     if (m_tArguments.m_lFilesAndIds.count() == 0 || m_tArguments.m_lFilesAndIds[0].isEmpty())
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoFileNameGiven));
+        reportError(Aze::CError::eNoFileNameGiven);
         return Aze::CError::eNoFileNameGiven;
     }
 
@@ -228,7 +228,7 @@ Aze::CError::EErrorCode CAzeClient::clone()
 
     if (eCloneCode != Aze::CError::eNone)
     {
-        OUT_ERROR(Aze::CError::message(eCloneCode, sDetail));
+        reportError(eCloneCode, sDetail);
     }
 
     return eCloneCode;

@@ -49,6 +49,12 @@ public:
     //!
     void setupRemoteHost(const QString& sHostName);
 
+    //!
+    bool errorReported() const;
+
+    //!
+    void reportError(Aze::CError::EErrorCode eCode, const QString& sDetail = QString());
+
     //-------------------------------------------------------------------------------------------------
     // Local commands
     //-------------------------------------------------------------------------------------------------
@@ -177,6 +183,7 @@ protected:
     Aze::CError::EErrorCode m_eLastError;
     CXMLNode                m_xLastResponse;
     bool                    m_bOutputStreamIsMine;
+    bool                    m_bErrorReported;
 };
 
 //-------------------------------------------------------------------------------------------------

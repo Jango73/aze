@@ -3,6 +3,9 @@
 #include <QtTest/QtTest>
 #include <QDebug>
 
+// AzeLib
+#include "CError.h"
+
 // Application
 #include "client/CAzeClient.h"
 #include "server/CAzeServer.h"
@@ -34,5 +37,16 @@ int main(int argc, char *argv[])
         return oServer.run();
     }
 
-    return Aze::CError::toExitCode(CAzeClient(argc, argv).run());
+    CAzeClient oClient(argc, argv);
+    Aze::CError::EErrorCode eCode = oClient.run();
+    if (eCode != Aze::CError::eNone && !oClient.errorReported())
+    {
+        QString sMessage = Aze::CError::message(eCode);
+        sMessage.replace(QStringLiteral(": %1."), QStringLiteral("."));
+        sMessage.replace(QStringLiteral(": %1"), QString());
+        sMessage.replace(QStringLiteral("%1"), QString());
+        qCritical() << QStringLiteral("Error %1: %2").arg(eCode).arg(sMessage);
+    }
+
+    return Aze::CError::toExitCode(eCode);
 }

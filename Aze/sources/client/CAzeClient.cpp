@@ -35,6 +35,7 @@ CAzeClient::CAzeClient(int argc, char *argv[], QTextStream* pOutStream)
     , m_pNetworkAccessManager(new QNetworkAccessManager(this))
     , m_eLastError(Aze::CError::eNone)
     , m_bOutputStreamIsMine(false)
+    , m_bErrorReported(false)
 {
     if (IS_NULL(m_pOutStream))
     {
@@ -72,7 +73,7 @@ Aze::CError::EErrorCode CAzeClient::run()
 
     case CConstants::eCommandUnknown:
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eUnknownCommand));
+        reportError(Aze::CError::eUnknownCommand);
         return Aze::CError::eUnknownCommand;
     }
 
@@ -114,7 +115,7 @@ Aze::CError::EErrorCode CAzeClient::run()
     case CConstants::eCommandPushTag:        return pushTag();
     }
 
-    OUT_ERROR(Aze::CError::message(Aze::CError::eUnknownCommand));
+    reportError(Aze::CError::eUnknownCommand);
 
     return Aze::CError::eUnknownCommand;
 }
@@ -125,12 +126,27 @@ bool CAzeClient::isASainRepository()
 {
     if (not m_pRepository->ok())
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNotARepository));
+        reportError(Aze::CError::eNotARepository);
 
         return false;
     }
 
     return true;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+bool CAzeClient::errorReported() const
+{
+    return m_bErrorReported || m_pRepository->errorReported();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+void CAzeClient::reportError(Aze::CError::EErrorCode eCode, const QString& sDetail)
+{
+    m_bErrorReported = true;
+    OUT_ERROR(Aze::CError::message(eCode, sDetail));
 }
 
 //-------------------------------------------------------------------------------------------------

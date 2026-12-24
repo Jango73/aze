@@ -48,7 +48,7 @@ Aze::CError::EErrorCode CAzeClient::convertGit()
 
     if (tTargetRepository.ok())
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eGeneric, "This folder is already an Aze repository."));
+        reportError(Aze::CError::eGeneric, "This folder is already an Aze repository.");
         return Aze::CError::eGeneric;
     }
 
@@ -78,7 +78,7 @@ Aze::CError::EErrorCode CAzeClient::deleteBranch()
 
     if (m_tArguments.m_lFilesAndIds.count() == 0)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoBranchNameGiven));
+        reportError(Aze::CError::eNoBranchNameGiven);
         return Aze::CError::eNoBranchNameGiven;
     }
 
@@ -113,7 +113,7 @@ Aze::CError::EErrorCode CAzeClient::deleteTag()
 
     if (m_tArguments.m_lFilesAndIds.count() == 0)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoTagNameGiven));
+        reportError(Aze::CError::eNoTagNameGiven);
         return Aze::CError::eNoTagNameGiven;
     }
 
@@ -188,7 +188,7 @@ Aze::CError::EErrorCode CAzeClient::renameBranch()
 
     if (m_tArguments.m_lFilesAndIds.count() < 2)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoBranchNameGiven));
+        reportError(Aze::CError::eNoBranchNameGiven);
         return Aze::CError::eNoBranchNameGiven;
     }
 
@@ -334,7 +334,7 @@ Aze::CError::EErrorCode CAzeClient::stage()
 
     if (m_tArguments.m_lFilesAndIds.count() == 0)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoFileNameGiven));
+        reportError(Aze::CError::eNoFileNameGiven);
         return Aze::CError::eNoFileNameGiven;
     }
 
@@ -356,7 +356,7 @@ Aze::CError::EErrorCode CAzeClient::unstage()
 
     if (m_tArguments.m_lFilesAndIds.count() == 0)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eNoFileNameGiven));
+        reportError(Aze::CError::eNoFileNameGiven);
         return Aze::CError::eNoFileNameGiven;
     }
 
@@ -542,7 +542,7 @@ Aze::CError::EErrorCode CAzeClient::merge()
 
     if (bAbort && bContinue)
     {
-        OUT_ERROR(Aze::CError::message(Aze::CError::eUnknownSwitch, "--abort and --continue cannot be combined"));
+        reportError(Aze::CError::eUnknownSwitch, "--abort and --continue cannot be combined");
         return Aze::CError::eUnknownSwitch;
     }
 
@@ -675,7 +675,7 @@ Aze::CError::EErrorCode CAzeClient::prune()
 
         if (not bConverted || iParsed < 0)
         {
-            OUT_ERROR(Aze::CError::message(Aze::CError::eCouldNotPrune));
+            reportError(Aze::CError::eCouldNotPrune);
             return Aze::CError::eCouldNotPrune;
         }
 

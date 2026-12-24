@@ -63,6 +63,7 @@ CRepository::CRepository(const QString& sRootPath, QObject* parent, bool bSilent
     , m_bOk(false)
     , m_bSilent(bSilent)
     , m_bDebug(bDebug)
+    , m_bErrorReported(false)
     , m_eStatus(CEnums::eUnknown)
     , m_pDatabase(new CDatabase(sRootPath, this))
     , m_pRemoteHostInfo(new CRemoteHostInfo(this))
@@ -729,6 +730,7 @@ void CRepository::tellError(CError::EErrorCode eCode, const QString& sDetail)
 {
     if (!m_bSilent)
     {
+        setErrorReported(true);
         OUT_ERROR(CError::message(eCode, sDetail));
     }
 }
