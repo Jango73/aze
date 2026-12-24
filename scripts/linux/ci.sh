@@ -11,7 +11,7 @@ EXIT_FAILURE=1
 
 usage() {
   cat <<'USAGE'
-Usage: ./ci-local.sh [--debug|--release] [-d|-r] [-c Debug|Release] [-h|--help]
+Usage: ./ci.sh [--debug|--release] [-d|-r] [-c Debug|Release] [-h|--help]
   --debug,   -d  Build type Debug
   --release, -r  Build type Release (default, same as CI)
   -c             Build type (Debug or Release)
@@ -56,11 +56,11 @@ if [[ "${BUILD_TYPE}" != "Debug" && "${BUILD_TYPE}" != "Release" ]]; then
   exit "${EXIT_FAILURE}"
 fi
 
-echo "[ci-local] Building (${BUILD_TYPE})..."
+echo "[ci] Building (${BUILD_TYPE})..."
 "${SCRIPT_FOLDER}/build.sh" -c "${BUILD_TYPE}"
 
 BUILD_FOLDER="${PROJECT_ROOT_FOLDER}/build-${BUILD_TYPE,,}"
-LOG_FILE="${PROJECT_ROOT_FOLDER}/tmp/ci-local.log"
+LOG_FILE="${PROJECT_ROOT_FOLDER}/tmp/ci.log"
 
 if [[ "${BUILD_TYPE}" == "Debug" ]]; then
   BINARY="${BUILD_FOLDER}/Aze/bin/aze-dbg"
@@ -69,13 +69,13 @@ else
 fi
 
 if [ ! -f "${BINARY}" ]; then
-  echo "[ci-local] Binary not found at ${BINARY}" >&2
+  echo "[ci] Binary not found at ${BINARY}" >&2
   exit "${EXIT_FAILURE}"
 fi
 
 mkdir -p "$(dirname "${LOG_FILE}")"
-echo "[ci-local] Running checks (logging to ${LOG_FILE})..."
+echo "[ci] Running checks (logging to ${LOG_FILE})..."
 LD_LIBRARY_PATH="${BUILD_FOLDER}/AzeLib/bin" \
   "${BINARY}" run-tests 2>&1 | tee "${LOG_FILE}"
 
-echo "[ci-local] Local CI check passed."
+echo "[ci] CI check passed."

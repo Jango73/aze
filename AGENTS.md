@@ -104,9 +104,9 @@ Never leave a blank line in the commit message: lines follow each other directly
 - Build (shadow): `./scripts/linux/build.sh [--debug|--release]`
   (`cmake -S . -B build-<debug|release> -G Ninja` in `build-<debug|release>`,
   then `cmake --build`). Builds `AzeLib` (`libaze[d].so`), then `Aze` (`aze[d]`).
-- Local CI: `./scripts/linux/ci-local.sh [--debug|--release]`
+- CI: `./scripts/linux/ci.sh [--debug|--release]`
   (local mirror of the GitHub CI: builds, then runs the unit tests via
-  `aze run-tests`, logs to `tmp/ci-local.log`). This is the only supported
+  `aze run-tests`, logs to `tmp/ci.log`). This is the only supported
   way to run the tests. They run isolated in `tmp/aze-tests/` whatever the
   current folder is.
 - Serve: `./scripts/linux/serve.sh [--debug|--release] [--http-only]`

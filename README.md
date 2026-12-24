@@ -30,9 +30,9 @@ A versioning system
 
 ## Running tests
 
-Run the local CI (same steps as the GitHub workflow):
+Run the CI (same steps as the GitHub workflow):
 ```
-    ./scripts/linux/ci-local.sh
+    ./scripts/linux/ci.sh
 ```
 
 ## Running the server

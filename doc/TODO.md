@@ -80,7 +80,7 @@
 
 ## Files, ignore rules and attributes
 - [ ] TODO-067 - Implement an ignore file read from the working folder which feeds the `eIgnored` status because the ignored state exists in `CEnums` with a `--ignored` filter and no producer assigns it.
-- [ ] TODO-068 - Preserve executable bit, symbolic link target and binary type through stage, commit, merge and checkout because object files store content only and platform attributes are lost.
+- [x] TODO-068 - Preserve executable bit, symbolic link target and binary type through stage, commit, merge and checkout because object files store content only and platform attributes are lost.
 - [ ] TODO-069 - Add large file handling with out of band object storage or chunked transfer because every object file travels whole through push, pull and clone payloads.
 - [ ] TODO-070 - Define submodule or nested repository linkage because repositories cannot compose and nested `.aze` folders have no specified behavior.
 

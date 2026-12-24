@@ -213,7 +213,7 @@ Rust paths reference PascalCase module names declared via `#[path]` over the sna
 
 ## 8. Execution phases
 
-Each phase ends with both the C++ oracle (`./scripts/linux/ci-local.sh`) and the Rust checks (`./scripts/linux/ci-rust.sh`, `cargo test`, `cargo clippy`, `cargo fmt --check`) passing on equivalent scenarios.
+Each phase ends with both the C++ oracle (`./scripts/linux/ci.sh`) and the Rust checks (`./scripts/linux/ci-rust.sh`, `cargo test`, `cargo clippy`, `cargo fmt --check`) passing on equivalent scenarios.
 
 1. **Phase 0 - Adapt `AGENTS.md` and scaffold.** First rewrite `AGENTS.md` for Rust: PascalCase for every identifier in `.rs`, standard Rust naming outside `.rs`, trait-based command architecture, `aze_lib`/`aze` dependency direction, `cargo` build/test/CI commands, isolated `<repository>/tmp/aze-tests`. Then add workspace `Cargo.toml`, `aze_lib`/`aze` crate manifests, `scripts/linux/ci-rust.sh`, and a parity runner that executes the same command sequence against both binaries from separate isolated folders, comparing exit codes, stdout/stderr and the resulting file tree (paths and SHA256 hashes, ignoring format-only files).
 2. **Phase 1 - Foundations.** Port `error.rs`, `enums.rs`, `strings.rs`, `utils.rs`, `document.rs`, `storage/native.rs` and `storage/hash_cache.rs` with PascalCase identifiers. Verify ID generation, base64 payloads, compression and path helpers against C++ oracle outputs.
@@ -224,7 +224,7 @@ Each phase ends with both the C++ oracle (`./scripts/linux/ci-local.sh`) and the
 7. **Phase 6 - Application.** `clap` client CLI (all commands and switches), `axum`/`rustls` server with `--base-path`, `--bind-address`, HTTP/HTTPS, optional `--ssl-verify-peer` + `--ssl-ca`, housekeeper periodic and threshold-gated prune, `import-legacy` subcommand.
 8. **Phase 7 - Legacy importer.** Implement `Storage::Legacy`, then validate by importing C++-generated repositories (including sharded binary caches, stashes, tags and compressed XMLC files) and running the full Rust test suite on the imported copies.
 9. **Phase 8 - Test suite port.** Translate the 11 suites and 48 test methods, keeping `<repository>/tmp/aze-tests` isolation (locate workspace root from the executable path via `Cargo.toml`) and sequential execution for filesystem tests (pass a fixture lock or run `aze run-tests` with `--test-threads=1`; no global mutable state).
-10. **Phase 9 - Cutover.** After full parity, remove `Aze/`, `AzeLib/`, `qt-plus/`, root `CMakeLists.txt`, CMake-based `scripts/linux/*`, `debian/` Qt dependencies and GitHub Qt workflow; switch `scripts/linux/{build,ci-local,serve,clean,package}.sh` to Cargo; update `README.md`, `doc/Aze.md` (native format section), `doc/Server-Security-Report.md` and keep `AGENTS.md` aligned with the final crate and script names. Keep a final tagged C++ snapshot for reference.
+10. **Phase 9 - Cutover.** After full parity, remove `Aze/`, `AzeLib/`, `qt-plus/`, root `CMakeLists.txt`, CMake-based `scripts/linux/*`, `debian/` Qt dependencies and GitHub Qt workflow; switch `scripts/linux/{build,ci,serve,clean,package}.sh` to Cargo; update `README.md`, `doc/Aze.md` (native format section), `doc/Server-Security-Report.md` and keep `AGENTS.md` aligned with the final crate and script names. Keep a final tagged C++ snapshot for reference.
 
 ## 9. Server behavior to preserve
 
