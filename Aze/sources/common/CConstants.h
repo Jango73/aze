@@ -30,6 +30,7 @@ public:
         eCommandCleanUp,
         eCommandClone,
         eCommandCommit,
+        eCommandConfig,
         eCommandConvertGit,
         eCommandCreateBranch,
         eCommandCreateTag,
@@ -70,6 +71,7 @@ public:
     static const char* s_sSwitchCleanUp;
     static const char* s_sSwitchClone;
     static const char* s_sSwitchCommit;
+    static const char* s_sSwitchConfig;
     static const char* s_sSwitchConvertGit;
     static const char* s_sSwitchCreateBranch;
     static const char* s_sSwitchCreateTag;
@@ -128,6 +130,7 @@ public:
     static const char* s_sSwitchDebug;
     static const char* s_sSwitchTextCache;
     static const char* s_sSwitchTo;
+    static const char* s_sSwitchUnset;
 
     // Server switches
     static const char* s_sSwitchPort;

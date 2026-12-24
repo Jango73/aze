@@ -92,6 +92,11 @@ QString CError::message(EErrorCode eCode)
     case eGitBackupAlreadyExists: return tr("Git backup archive already exists: %1.");
     case eNotAGitRepository: return tr("This is not a Git repository.");
     case eGitObjectMissing: return tr("Git object is missing: %1.");
+    case eInvalidConfigKey: return tr("Invalid configuration key: %1.");
+    case eInvalidConfigValue: return tr("Invalid configuration value for %1.");
+    case eConfigKeyNotFound: return tr("Configuration key is not set: %1.");
+    case eConfigWriteFailed: return tr("Could not write global configuration.");
+    case eAliasLoop: return tr("Alias recursion detected for %1.");
     }
 
     return tr("Generic error.");
@@ -184,7 +189,7 @@ CError::EErrorCode CError::fromResultNode(const CXMLNode& xNode)
     if (bOk == false)
         return eGeneric;
 
-    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eGitObjectMissing))
+    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eAliasLoop))
         return static_cast<EErrorCode>(iCode);
 
     return eGeneric;

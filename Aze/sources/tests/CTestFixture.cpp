@@ -8,6 +8,7 @@
 // AzeLib
 #include "CRepository.h"
 #include "CError.h"
+#include "CGlobalConfiguration.h"
 
 // Application
 #include "../client/CAzeClient.h"
@@ -28,6 +29,9 @@ CTestFixture::CTestFixture(const QString& sArgument0)
     // under <repository>/tmp, never in the current working folder
     m_sRootPath = testDirectoryPath();
     QDir::setCurrent(m_sRootPath);
+
+    m_sGlobalConfigFilePath = QString("%1/global-config.ini").arg(m_sRootPath);
+    qputenv(Aze::CGlobalConfiguration::s_sEnvironmentFilePath, m_sGlobalConfigFilePath.toUtf8());
 
     m_sDataPath = "./.aze";
     m_sAuthor = "CTestAze";
@@ -75,6 +79,20 @@ void CTestFixture::clearRepository()
     QDir files(m_sFilesFolderName);
     if (files.exists())
         files.removeRecursively();
+
+    clearGlobalConfiguration();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/***************************************************************************/
+/*!
+* \brief Deletes the isolated global configuration file.
+*/
+/***************************************************************************/
+void CTestFixture::clearGlobalConfiguration()
+{
+    QFile::remove(m_sGlobalConfigFilePath);
 }
 
 //-------------------------------------------------------------------------------------------------

@@ -60,9 +60,28 @@ Global options:
 * `--silent` : silent mode (no messages).
 * `--debug` : debug mode (tons of messages).
 * `--version` : show version number.
+* `AZE_CONFIG_FILE` : environment variable overriding the global configuration file path.
+
+### `config`
+Manages the global user configuration stored outside any repository (in the user configuration folder as `Aze/Aze.conf`, or at `AZE_CONFIG_FILE` when set). There is no per-repository configuration.
+```
+    aze config
+    aze config <key>
+    aze config <key> <value>
+    aze config --unset <key>
+```
+* without arguments : lists all stored `key=value` lines.
+* `<key>` : prints the stored value.
+* `<key> <value>` : stores the value (remaining arguments are joined with spaces).
+* `--unset <key>` : removes the key.
+
+Supported keys:
+* `user.author` : default commit author used by `commit`, `amend` and `merge --continue` when `--author` is omitted. Without a configured value, `amend` keeps the tip author.
+* `init.defaultBranch` : branch created and checked out by `init`, and fallback branch for `convert-git` (defaults to `trunk`).
+* `alias.<name>` : command line expanded when `<name>` is used as the command. Alias names cannot collide with built-in commands; chained aliases and recursion detection are supported.
 
 ### `init`
-Makes the current folder an Aze repository.
+Makes the current folder an Aze repository, using `init.defaultBranch` from the global configuration when set.
 ```
     aze init
 ```
@@ -129,7 +148,7 @@ Creates a commit from the stage.
 ```
     aze commit [-a <author>] [-m <message>]
 ```
-* `-a`, `--author <author>` : set commit author.
+* `-a`, `--author <author>` : set commit author (defaults to `user.author` when configured).
 * `-m`, `--message <message>` : set commit message.
 
 ### `amend`
@@ -137,7 +156,7 @@ Rewrites the tip commit with the staged files.
 ```
     aze amend [-a <author>] [-m <message>]
 ```
-* `-a`, `--author <author>` : set commit author.
+* `-a`, `--author <author>` : set commit author (defaults to `user.author`, then to the tip author).
 * `-m`, `--message <message>` : set commit message.
 
 ### `clean-up`

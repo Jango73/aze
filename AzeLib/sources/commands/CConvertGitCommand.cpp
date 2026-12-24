@@ -7,6 +7,7 @@
 // Application
 #include "CConvertGitCommand.h"
 #include "CCreateBranchCommand.h"
+#include "../CGlobalConfiguration.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
 #include "../git/CGitBlob.h"
@@ -412,7 +413,8 @@ CError::EErrorCode CConvertGitCommand::createReferences(CGitRepository& tGitRepo
     }
 
     CGitRef tHead = tGitRepository.refs().head();
-    QString sCurrentBranch = CStrings::s_sDefaultBranchName;
+    QString sDefaultBranch = CGlobalConfiguration().defaultBranch();
+    QString sCurrentBranch = sDefaultBranch;
     if (tHead.m_bSymbolic)
     {
         QString sName = tHead.m_sName;
@@ -456,9 +458,9 @@ CError::EErrorCode CConvertGitCommand::createReferences(CGitRepository& tGitRepo
             CBranch* pBranch = new CBranch(this);
             pBranch->setType(CEnums::eBranch);
             pBranch->setDate(QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
-            pBranch->toNode().save(m_pRepository->database()->composeBranchFileName(CStrings::s_sDefaultBranchName));
+            pBranch->toNode().save(m_pRepository->database()->composeBranchFileName(sDefaultBranch));
             delete pBranch;
-            sCurrentBranch = CStrings::s_sDefaultBranchName;
+            sCurrentBranch = sDefaultBranch;
         }
     }
 

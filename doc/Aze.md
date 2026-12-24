@@ -11,7 +11,7 @@ Test file root: `Aze/sources/tests/`.
 
 | Feature (`aze` command) | Description | Covering test |
 | --- | --- | --- |
-| `init` | Creates an `.aze` repository in the current folder | Covered implicitly by the `INIT()` macro used in every suite (`CTestMacros.h`); no isolated test case |
+| `init` | Creates an `.aze` repository in the current folder with the branch named by `init.defaultBranch` when configured | Covered implicitly by the `INIT()` macro used in every suite (`CTestMacros.h`), and by `CTestConfig::testDefaultBranch` for the configured branch name |
 | `convert-git` | Converts a Git repository to an Aze repository; `--from` sets the source Git path (default current folder) and `--to` sets the target Aze path (default `--from`); imports reachable commits, branches and tags; flattens `/` in ref names to `-` and stops on collision; archives `.git` to `<target>/.aze/git-backup.zip` and removes `.git` only after success when no distinct target path is given; writes no backup and keeps `.git` when `--to` differs from the source; stops if the source is not a Git repository | `CTestConvertGit::testConvertBasicRepository`, `testConvertPackedRepository`, `testConvertFromToPaths`, `testConvertSameFromAndToDeletesGit`, `testConvertFromOnlyDeletesGit`, `testConvertToOnlyKeepsGit` (`CTestConvertGit.cpp`) |
 | `status` | Shows working folder status against tip commit and stage | `CTestWorkflow::testCommit`, `testUnstage`, `testDelete`, `testCleanUp`; `CTestMerge::testMerge`; `CTestDiffPatch::testPatch` (`CTestWorkflow.cpp`, `CTestMerge.cpp`, `CTestDiffPatch.cpp`). Filter flags (`--all`, `--loose`, `--clean`, `--modified`, `--added`, `--deleted`, `--missing`, `--ignored`) have no dedicated test |
 | `stage` | Adds files to the stage | `CTestWorkflow::testCommit`, `testDelete` (`CTestWorkflow.cpp`) |
@@ -19,8 +19,9 @@ Test file root: `Aze/sources/tests/`.
 | `revert` | Restores working folder files from the tip commit; `--allow-delete` deletes untracked files | `CTestWorkflow::testRevert` (`CTestWorkflow.cpp`) |
 | `move` | Moves a file and preserves its object identifier through the stage into the next commit | `CTestWorkflow::testMove` (`CTestWorkflow.cpp`) |
 | `remove` | Removes a file from tracking through the stage | `CTestWorkflow::testDelete` via `REMOVE()` (`CTestWorkflow.cpp`) |
-| `commit` | Creates a commit from the stage with author and message | `CTestWorkflow::testCommit` (`CTestWorkflow.cpp`) |
-| `amend` | Rewrites the tip commit with staged content, preserving parents; supports message-only rewrite | `CTestWorkflow::testAmend` (`CTestWorkflow.cpp`); rewrite path also exercised in `CTestRemote::testRemotePush`, `CTestServe::testServePush`, `CTestPrune::testPrune`, `CTestMassive::testMassive` |
+| `commit` | Creates a commit from the stage with author and message, using `user.author` when `--author` is omitted | `CTestWorkflow::testCommit` (`CTestWorkflow.cpp`); `CTestConfig::testDefaultAuthor` for the configured author and explicit override |
+| `amend` | Rewrites the tip commit with staged content, preserving parents; supports message-only rewrite and `user.author` fallback before keeping the tip author | `CTestWorkflow::testAmend` (`CTestWorkflow.cpp`); `CTestConfig::testDefaultAuthor`; rewrite path also exercised in `CTestRemote::testRemotePush`, `CTestServe::testServePush`, `CTestPrune::testPrune`, `CTestMassive::testMassive` |
+| `config` | Manages global user configuration stored outside any repository (`user.author`, `init.defaultBranch`, `alias.<name>`); lists settings, gets, sets or unsets one key, validates keys and branch names, expands aliases with chain and recursion detection; `AZE_CONFIG_FILE` overrides the file path | `CTestConfig::testConfigValues`, `testDefaultAuthor`, `testDefaultBranch`, `testAliases`, `testGlobalScope` (`CTestConfig.cpp`) |
 | `clean-up` | Clears the stage, restores tracked files, deletes loose files | `CTestWorkflow::testCleanUp` (`CTestWorkflow.cpp`) |
 
 ## Branches, history, diff, stash

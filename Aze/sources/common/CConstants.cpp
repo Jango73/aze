@@ -15,6 +15,7 @@ const char* CConstants::s_sSwitchAmend                      = "amend";
 const char* CConstants::s_sSwitchCleanUp                    = "clean-up";
 const char* CConstants::s_sSwitchClone                      = "clone";
 const char* CConstants::s_sSwitchCommit                     = "commit";
+const char* CConstants::s_sSwitchConfig                     = "config";
 const char* CConstants::s_sSwitchConvertGit                 = "convert-git";
 const char* CConstants::s_sSwitchCreateBranch               = "create-branch";
 const char* CConstants::s_sSwitchCreateTag                  = "create-tag";
@@ -74,6 +75,7 @@ const char* CConstants::s_sSwitchSilent                     = "silent";
 const char* CConstants::s_sSwitchDebug                      = "debug";
 const char* CConstants::s_sSwitchTextCache                  = "text-cache";
 const char* CConstants::s_sSwitchTo                         = "to";
+const char* CConstants::s_sSwitchUnset                      = "unset";
 const char* CConstants::s_sSwitchVoid                       = "";
 
 //-------------------------------------------------------------------------------------------------
@@ -115,6 +117,7 @@ void CConstants::initCommandMap()
     s_mCommands[CConstants::s_sSwitchCleanUp]           = CConstants::eCommandCleanUp;
     s_mCommands[CConstants::s_sSwitchClone]             = CConstants::eCommandClone;
     s_mCommands[CConstants::s_sSwitchCommit]            = CConstants::eCommandCommit;
+    s_mCommands[CConstants::s_sSwitchConfig]            = CConstants::eCommandConfig;
     s_mCommands[CConstants::s_sSwitchConvertGit]        = CConstants::eCommandConvertGit;
     s_mCommands[CConstants::s_sSwitchCreateBranch]      = CConstants::eCommandCreateBranch;
     s_mCommands[CConstants::s_sSwitchCreateTag]         = CConstants::eCommandCreateTag;
@@ -151,6 +154,7 @@ void CConstants::initCommandMap()
     s_mHelp[CConstants::s_sSwitchCleanUp]               = tr("Clears the stage and reverts all files. Warning: loose files are deleted.");
     s_mHelp[CConstants::s_sSwitchClone]                 = tr("Clones a repository from a server into a new folder.");
     s_mHelp[CConstants::s_sSwitchCommit]                = tr("Creates a commit from the stage.");
+    s_mHelp[CConstants::s_sSwitchConfig]                = tr("Manages global user configuration (user.author, init.defaultBranch, alias.<name>). Lists settings without arguments, prints one with <key>, sets it with <key> <value>, or removes it with --unset <key>.");
     s_mHelp[CConstants::s_sSwitchConvertGit]            = tr("Converts a Git repository to an Aze repository. Use --from for the Git repository path and --to for the Aze repository path.");
     s_mHelp[CConstants::s_sSwitchCreateBranch]          = tr("Creates a branch.");
     s_mHelp[CConstants::s_sSwitchCreateTag]             = tr("Creates a tag from the current branch tip.");

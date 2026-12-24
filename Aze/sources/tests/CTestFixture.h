@@ -23,8 +23,11 @@ protected:
     // Control methods
     //-------------------------------------------------------------------------------------------------
 
-    //! Deletes all folders and files in the test repository
+    //! Deletes all folders and files in the test repository and the isolated global configuration
     void clearRepository();
+
+    //! Deletes the isolated global configuration file
+    void clearGlobalConfiguration();
 
     //! Returns the isolated test folder (<repository>/tmp/aze-tests), created if needed
     QString testDirectoryPath();
@@ -52,6 +55,7 @@ protected:
 
     QString m_sArgument0;
     QString m_sRootPath;
+    QString m_sGlobalConfigFilePath;
     QString m_sDataPath;
     QString m_sAuthor;
     QString m_sInfoPath;

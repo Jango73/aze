@@ -90,7 +90,7 @@
 - [ ] TODO-073 - Add commit series export and import (`format-patch`, `archive`, `bundle`) because `patch` applies a working folder diff and history cannot be exchanged as files.
 
 ## Configuration and user experience
-- [ ] TODO-074 - Add persistent configuration for user identity, editor, aliases and default branch because author passes through `--author` on each `commit` and `amend` without stored defaults.
+- [x] TODO-074 - Add global persistent configuration for user identity, aliases and default branch because author passes through `--author` on each `commit` and `amend` without stored defaults.
 - [ ] TODO-075 - Add client and server hooks around commit, merge, push and pull because automation has no extension point.
 - [ ] TODO-076 - Add copy detection to `move` and similarity based rename tracking across commits because only explicit moves preserve the object identifier.
 

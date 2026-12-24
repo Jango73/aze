@@ -62,6 +62,12 @@ CAzeClient::~CAzeClient()
 
 Aze::CError::EErrorCode CAzeClient::run()
 {
+    if (m_tArguments.m_bAliasLoop)
+    {
+        reportError(Aze::CError::eAliasLoop, m_tArguments.m_sAliasLoopName);
+        return Aze::CError::eAliasLoop;
+    }
+
     switch (m_tArguments.m_eCommand)
     {
     case CConstants::eCommandNone:
@@ -81,6 +87,7 @@ Aze::CError::EErrorCode CAzeClient::run()
     case CConstants::eCommandAmend:               return amend();
     case CConstants::eCommandCleanUp:           return cleanUp();
     case CConstants::eCommandCommit:            return commit();
+    case CConstants::eCommandConfig:            return config();
     case CConstants::eCommandCreateBranch:      return createBranch();
     case CConstants::eCommandCreateTag:         return createTag();
     case CConstants::eCommandDeleteBranch:      return deleteBranch();

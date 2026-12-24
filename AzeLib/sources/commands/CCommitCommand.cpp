@@ -5,6 +5,7 @@
 
 // Application
 #include "CCommitCommand.h"
+#include "../CGlobalConfiguration.h"
 #include "../CRepository.h"
 
 namespace Aze {
@@ -68,6 +69,9 @@ CError::EErrorCode CCommitCommand::execute()
 
     if (m_sMessage.isEmpty())
         m_sMessage = m_pRepository->stagingCommit()->message();
+
+    if (m_sAuthor.isEmpty())
+        m_sAuthor = CGlobalConfiguration().defaultAuthor();
 
     // Finalize and save the commit
     // We need all the info to generate the commit's id

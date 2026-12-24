@@ -110,6 +110,9 @@ public:
     //! Commits the staged files
     Aze::CError::EErrorCode commit();
 
+    //! Manages the global user configuration
+    Aze::CError::EErrorCode config();
+
     //! Rewrites the tip commit with the staged files
     Aze::CError::EErrorCode amend();
 

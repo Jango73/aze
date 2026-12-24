@@ -5,6 +5,7 @@
 
 // Application
 #include "CAmendCommand.h"
+#include "../CGlobalConfiguration.h"
 #include "../CRepository.h"
 
 namespace Aze {
@@ -61,7 +62,10 @@ CError::EErrorCode CAmendCommand::execute()
         pNewCommit->setParents(lParents);
     }
 
-    // Keep tip author and message when no override is given
+    // Use the global default author, then keep the tip author when no override is given
+    if (m_sAuthor.isEmpty())
+        m_sAuthor = CGlobalConfiguration().defaultAuthor();
+
     if (m_sAuthor.isEmpty())
         m_sAuthor = m_pRepository->tipCommit()->author();
 

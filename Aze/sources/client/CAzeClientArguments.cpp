@@ -1,6 +1,7 @@
 
 // Qt
 #include <QDebug>
+#include <QProcess>
 
 // Application
 #include "CAzeClientArguments.h"
@@ -42,7 +43,9 @@ CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
     , m_oDebug(QStringList() << CConstants::s_sSwitchDebug, TRT("Debug mode (tons of messages)."))
     , m_oTextCache(QStringList() << CConstants::s_sSwitchTextCache, TRT("Use text format for the commit cache."))
     , m_oTo(QStringList() << CConstants::s_sSwitchTo, TRT("Set the target Aze repository path to <to>."), TRT(CConstants::s_sSwitchTo))
+    , m_oUnset(QStringList() << CConstants::s_sSwitchUnset, TRT("Remove a global configuration key."))
     , m_eCommand(CConstants::eCommandNone)
+    , m_bAliasLoop(false)
 {
     CConstants::initCommandMap();
 
@@ -76,15 +79,21 @@ CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
                                m_oSilent,
                                m_oDebug,
                                m_oTextCache,
-                               m_oTo
+                               m_oTo,
+                               m_oUnset
                            });
 
     // Finalize option array
     m_tParser.addVersionOption();
-    m_tParser.process(app);
+
+    Aze::CGlobalConfiguration tConfiguration;
+    QStringList lExpandedArguments = expandAliasArguments(app.arguments(), tConfiguration, m_bAliasLoop, m_sAliasLoopName);
+
+    m_tParser.process(m_bAliasLoop ? app.arguments() : lExpandedArguments);
 
     // Get files and Ids
     QStringList lPosArgs = m_tParser.positionalArguments();
+    m_lRawArguments = lPosArgs;
 
     // Get command
     if (lPosArgs.count() > 0)
@@ -101,6 +110,117 @@ CAzeClientArguments::CAzeClientArguments(QCoreApplication& app)
             m_lFilesAndIds << sArg.split(" ");
         }
     }
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Replaces the first command token by its global alias expansion until no alias
+    applies. \bLoopDetected is set when an alias refers back to itself.
+*/
+QStringList CAzeClientArguments::expandAliasArguments(const QStringList& lArguments, const Aze::CGlobalConfiguration& tConfiguration, bool& bLoopDetected, QString& sLoopName)
+{
+    QStringList lExpanded = lArguments;
+    QStringList lSeenAliases;
+    bLoopDetected = false;
+
+    for (int iDepth = 0; iDepth < s_iMaxAliasDepth; ++iDepth)
+    {
+        int iCommandIndex = commandArgumentIndex(lExpanded);
+
+        if (iCommandIndex < 0)
+            break;
+
+        QString sCommand = lExpanded[iCommandIndex];
+
+        if (sCommand == CConstants::s_sSwitchConfig || CConstants::s_mCommands.contains(sCommand))
+            break;
+
+        QString sAliasValue = tConfiguration.aliasValue(sCommand);
+
+        if (sAliasValue.isEmpty())
+            break;
+
+        if (lSeenAliases.contains(sCommand))
+        {
+            bLoopDetected = true;
+            sLoopName = sCommand;
+            break;
+        }
+
+        lSeenAliases << sCommand;
+        QStringList lAliasTokens = QProcess::splitCommand(sAliasValue);
+
+        if (lAliasTokens.isEmpty())
+            break;
+
+        lExpanded.removeAt(iCommandIndex);
+
+        for (int iToken = lAliasTokens.count() - 1; iToken >= 0; --iToken)
+            lExpanded.insert(iCommandIndex, lAliasTokens[iToken]);
+    }
+
+    return lExpanded;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Returns the index of the command token in \a lArguments, skipping option
+    names and their values.
+*/
+int CAzeClientArguments::commandArgumentIndex(const QStringList& lArguments)
+{
+    static const QStringList lValueOptions = {
+        QStringLiteral("a"),
+        QStringLiteral("author"),
+        QStringLiteral("m"),
+        QStringLiteral("message"),
+        QStringLiteral("s"),
+        QStringLiteral("start"),
+        QStringLiteral("c"),
+        QStringLiteral("count"),
+        QStringLiteral("from"),
+        QStringLiteral("to"),
+        QStringLiteral("retention")
+    };
+
+    bool bSkipNext = false;
+
+    for (int iIndex = 1; iIndex < lArguments.count(); ++iIndex)
+    {
+        const QString& sArgument = lArguments[iIndex];
+
+        if (bSkipNext)
+        {
+            bSkipNext = false;
+            continue;
+        }
+
+        if (sArgument == QStringLiteral("--"))
+            return iIndex + 1 < lArguments.count() ? iIndex + 1 : -1;
+
+        if (sArgument.startsWith(QStringLiteral("--")))
+        {
+            bSkipNext = lValueOptions.contains(sArgument.mid(2));
+            continue;
+        }
+
+        if (sArgument.startsWith(QLatin1Char('-')) && sArgument.length() > 1)
+        {
+            bSkipNext = false;
+
+            for (QChar cShort : sArgument.mid(1))
+                if (lValueOptions.contains(QString(cShort)))
+                    bSkipNext = true;
+
+            continue;
+        }
+
+        return iIndex;
+    }
+
+    return -1;
 }
 
 //-------------------------------------------------------------------------------------------------

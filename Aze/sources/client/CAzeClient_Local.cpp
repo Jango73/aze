@@ -10,6 +10,7 @@
 
 // Aze
 #include "CUtils.h"
+#include "commands/CConfigCommand.h"
 #include "commands/CPruneCommand.h"
 
 // Application
@@ -452,6 +453,72 @@ Aze::CError::EErrorCode CAzeClient::commit()
     // Clear the stage file
     RETURN_WHEN_ERROR(m_pRepository->clearStage(), Aze::CError::eCouldNotWriteStage);
     RETURN_WHEN_ERROR(m_pRepository->writeStage(), Aze::CError::eCouldNotWriteStage);
+
+    return Aze::CError::eNone;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Manages the global configuration stored outside any repository. \br\br
+    Without arguments it lists every stored key and value. With one operand it
+    prints the value for \a key, with two it sets \a key to the joined value,
+    and with --unset it removes \a key. \br
+*/
+Aze::CError::EErrorCode CAzeClient::config()
+{
+    const QStringList lOperands = m_tArguments.m_lRawArguments.mid(1);
+    bool bUnset = m_tArguments.m_tParser.isSet(m_tArguments.m_oUnset);
+    Aze::CConfigCommand::EAction eAction = Aze::CConfigCommand::eActionList;
+    QString sKey;
+    QString sValue;
+
+    if (bUnset)
+    {
+        eAction = Aze::CConfigCommand::eActionUnset;
+
+        if (lOperands.count() == 1)
+            sKey = lOperands[0];
+    }
+    else if (not lOperands.isEmpty())
+    {
+        sKey = lOperands[0];
+
+        if (lOperands.count() == 1)
+            eAction = Aze::CConfigCommand::eActionGet;
+        else
+        {
+            eAction = Aze::CConfigCommand::eActionSet;
+            sValue = lOperands.mid(1).join(QStringLiteral(" "));
+        }
+    }
+
+    if (sKey.startsWith(Aze::CGlobalConfiguration::s_sAliasPrefix))
+    {
+        QString sAliasName = sKey.mid(Aze::CGlobalConfiguration::s_sAliasPrefix.length());
+
+        if (CConstants::s_mCommands.contains(sAliasName))
+        {
+            reportError(Aze::CError::eInvalidConfigKey, sKey);
+            return Aze::CError::eInvalidConfigKey;
+        }
+    }
+
+    Aze::CGlobalConfiguration tConfiguration;
+    QString sOutput;
+    Aze::CError::EErrorCode eCode = Aze::CConfigCommand(&tConfiguration, eAction, sKey, sValue, &sOutput).execute();
+
+    if (eCode != Aze::CError::eNone)
+    {
+        reportError(eCode, (sKey.isEmpty() || eCode == Aze::CError::eConfigWriteFailed) ? QString() : sKey);
+        return eCode;
+    }
+
+    if (not sOutput.isEmpty())
+    {
+        (*m_pOutStream) << sOutput;
+        m_pOutStream->flush();
+    }
 
     return Aze::CError::eNone;
 }

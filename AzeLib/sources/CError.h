@@ -101,7 +101,12 @@ public:
         eCouldNotConvertFromGit               = 0x4A,
         eGitBackupAlreadyExists               = 0x4B,
         eNotAGitRepository                    = 0x4C,
-        eGitObjectMissing                     = 0x4D
+        eGitObjectMissing                     = 0x4D,
+        eInvalidConfigKey                     = 0x4E,
+        eInvalidConfigValue                   = 0x4F,
+        eConfigKeyNotFound                    = 0x50,
+        eConfigWriteFailed                    = 0x51,
+        eAliasLoop                            = 0x52
     };
 
     Q_ENUM(EErrorCode)

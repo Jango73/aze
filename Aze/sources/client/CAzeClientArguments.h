@@ -6,6 +6,10 @@
 #include <QCoreApplication>
 #include <QCommandLineParser>
 #include <QCommandLineOption>
+#include <QStringList>
+
+// AzeLib
+#include "CGlobalConfiguration.h"
 
 // Application
 #include "../common/CConstants.h"
@@ -19,6 +23,16 @@ public:
     CAzeClientArguments(QCoreApplication& app);
 
     void showHelp(QTextStream* pOutStream);
+
+private:
+
+    static constexpr int s_iMaxAliasDepth = 0x8;
+
+    QStringList expandAliasArguments(const QStringList& lArguments, const Aze::CGlobalConfiguration& tConfiguration, bool& bLoopDetected, QString& sLoopName);
+
+    static int commandArgumentIndex(const QStringList& lArguments);
+
+public:
 
     QCommandLineParser      m_tParser;
     QCommandLineOption      m_oAbort;
@@ -46,8 +60,12 @@ public:
     QCommandLineOption      m_oDebug;
     QCommandLineOption      m_oTextCache;
     QCommandLineOption      m_oTo;
+    QCommandLineOption      m_oUnset;
     CConstants::ECommand    m_eCommand;
     QStringList             m_lFilesAndIds;
+    QStringList             m_lRawArguments;
+    bool                    m_bAliasLoop;
+    QString                 m_sAliasLoopName;
 };
 
 //-------------------------------------------------------------------------------------------------

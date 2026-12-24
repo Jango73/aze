@@ -10,7 +10,9 @@ set(AZELIB_SOURCES
     sources/CEnums.cpp
     sources/CError.cpp
     sources/CFileHashCache.cpp
+    sources/CGlobalConfiguration.cpp
     sources/commands/CBaseCommand.cpp
+    sources/commands/CConfigCommand.cpp
     sources/commands/CAmendCommand.cpp
     sources/commands/CCleanUpCommand.cpp
     sources/commands/CCloneCommand.cpp
@@ -85,7 +87,9 @@ set(AZELIB_HEADERS
     sources/CEnums.h
     sources/CError.h
     sources/CFileHashCache.h
+    sources/CGlobalConfiguration.h
     sources/commands/CBaseCommand.h
+    sources/commands/CConfigCommand.h
     sources/commands/CAmendCommand.h
     sources/commands/CCleanUpCommand.h
     sources/commands/CCloneCommand.h

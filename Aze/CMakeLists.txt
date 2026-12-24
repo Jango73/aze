@@ -14,6 +14,7 @@ set(AZE_SOURCES
     sources/tests/CTestBranch.cpp
     sources/tests/CTestConvertGit.cpp
     sources/tests/CTestCache.cpp
+    sources/tests/CTestConfig.cpp
     sources/tests/CTestDiffPatch.cpp
     sources/tests/CTestFixture.cpp
     sources/tests/CTestMassive.cpp
@@ -38,6 +39,7 @@ set(AZE_HEADERS
     sources/tests/CTestBranch.h
     sources/tests/CTestConvertGit.h
     sources/tests/CTestCache.h
+    sources/tests/CTestConfig.h
     sources/tests/CTestDiffPatch.h
     sources/tests/CTestFixture.h
     sources/tests/CTestMacros.h
