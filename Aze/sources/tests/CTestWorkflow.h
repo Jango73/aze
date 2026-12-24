@@ -36,6 +36,9 @@ private slots:
 
     //! Test clean-up clearing the stage and reverting all files
     void testCleanUp();
+
+    //! Test ignore rules read from the working folder .aze-ignore file
+    void testIgnoreRules();
 };
 
 //-------------------------------------------------------------------------------------------------

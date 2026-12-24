@@ -5,6 +5,7 @@
 
 // Application
 #include "CRepository.h"
+#include "CIgnoreRules.h"
 #include "CUtils.h"
 
 #include "commands/CAmendCommand.h"
@@ -590,6 +591,7 @@ void CRepository::invalidateStatusCache()
 {
     m_eStatus = CEnums::eUnknown;
     m_lFiles.clear();
+    m_sIgnoreSignature.clear();
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -678,8 +680,12 @@ CError::EErrorCode CRepository::clearStage()
 
 CEnums::EFileStatus CRepository::checkStatus(const QStringList& lFileNames)
 {
-    if (m_eStatus == CEnums::eUnknown)
+    QString sIgnoreSignature = CIgnoreRules::signature(m_pDatabase->rootPath());
+
+    if (m_eStatus == CEnums::eUnknown || m_sIgnoreSignature != sIgnoreSignature)
     {
+        m_lFiles.clear();
+        m_sIgnoreSignature = sIgnoreSignature;
         CStatusCommand(this, lFileNames, &m_lFiles, &m_eStatus).execute();
     }
 

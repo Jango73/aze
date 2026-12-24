@@ -177,9 +177,17 @@ QString CDatabase::startRelativeFileName(const QString& sFileName)
 
 //-------------------------------------------------------------------------------------------------
 
-QString CDatabase::generalInformationFileName()
+QString CDatabase::generalInformationFileName() const
 {
     return QString("%1/%2").arg(m_sDataPath).arg(CStrings::s_sGeneralInformationFileName);
+}
+
+//-------------------------------------------------------------------------------------------------
+
+QString CDatabase::currentBranchName() const
+{
+    CXMLNode xInfo = CXMLNode::load(generalInformationFileName());
+    return xInfo.getNodeByTagName(CStrings::s_sParamBranches).attributes()[CStrings::s_sParamCurrent];
 }
 
 //-------------------------------------------------------------------------------------------------

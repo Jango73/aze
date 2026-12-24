@@ -105,7 +105,10 @@ public:
     QString startRelativeFileName(const QString& sFileName);
 
     //!
-    QString generalInformationFileName();
+    QString generalInformationFileName() const;
+
+    //! Returns the name of the current branch recorded in the general information file
+    QString currentBranchName() const;
 
     //!
     QString composeLocalFileName(const QString& sFileName);

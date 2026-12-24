@@ -11,6 +11,7 @@ set(AZELIB_SOURCES
     sources/CError.cpp
     sources/CFileHashCache.cpp
     sources/CGlobalConfiguration.cpp
+    sources/CIgnoreRules.cpp
     sources/commands/CBaseCommand.cpp
     sources/commands/CConfigCommand.cpp
     sources/commands/CAmendCommand.cpp
@@ -88,6 +89,7 @@ set(AZELIB_HEADERS
     sources/CError.h
     sources/CFileHashCache.h
     sources/CGlobalConfiguration.h
+    sources/CIgnoreRules.h
     sources/commands/CBaseCommand.h
     sources/commands/CConfigCommand.h
     sources/commands/CAmendCommand.h

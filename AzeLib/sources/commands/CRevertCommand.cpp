@@ -15,6 +15,7 @@ namespace Aze {
 
 CRevertCommand::CRevertCommand(CRepository* pRepository, bool bAllowFileDelete)
     : CBaseCommand(pRepository)
+    , m_oIgnoreRules(pRepository->database()->rootPath())
     , m_bAllowFileDelete(bAllowFileDelete)
     , m_pWorkingDirectory(pRepository->commitFunctions()->folderAsCommit(this))
     , m_lFileNames(m_pWorkingDirectory->files().keys())
@@ -25,6 +26,7 @@ CRevertCommand::CRevertCommand(CRepository* pRepository, bool bAllowFileDelete)
 
 CRevertCommand::CRevertCommand(CRepository* pRepository, const QStringList& lFileNames, bool bAllowFileDelete)
     : CBaseCommand(pRepository)
+    , m_oIgnoreRules(pRepository->database()->rootPath())
     , m_bAllowFileDelete(bAllowFileDelete)
     , m_pWorkingDirectory(pRepository->commitFunctions()->folderAsCommit(this))
     , m_lFileNames(lFileNames)
@@ -35,6 +37,7 @@ CRevertCommand::CRevertCommand(CRepository* pRepository, const QStringList& lFil
 
 CRevertCommand::CRevertCommand(CRepository* pRepository, CCommit* pWorkingDirectory, bool bAllowFileDeleted)
     : CBaseCommand(pRepository)
+    , m_oIgnoreRules(pRepository->database()->rootPath())
     , m_bAllowFileDelete(bAllowFileDeleted)
     , m_pWorkingDirectory(pWorkingDirectory)
     , m_lFileNames(pWorkingDirectory->files().keys())
@@ -104,7 +107,7 @@ CError::EErrorCode CRevertCommand::revertSingleFile(QString sRelativeFileName)
         else
         {
             // Delete the commited file from the working directory if not present in the stage
-            if (not bInStage && m_bAllowFileDelete)
+            if (not bInStage && m_bAllowFileDelete && not m_oIgnoreRules.isIgnored(sRelativeFileName))
             {
                 QFile tFile(m_pRepository->database()->composeLocalFileName(sRelativeFileName));
                 tFile.remove();

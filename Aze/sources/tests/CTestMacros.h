@@ -229,6 +229,13 @@
     QString("--%1").arg(SILENT_OR_DEBUG) \
     })
 
+#define STATUS_WITH_FILTER(a, ...) \
+    a = exec({ \
+    CConstants::s_sSwitchShowStatus, \
+    QString("--%1").arg(SILENT_OR_DEBUG), \
+    __VA_ARGS__ \
+    })
+
 #define REVERT(...) \
     exec({ \
     CConstants::s_sSwitchRevert, \

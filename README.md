@@ -99,7 +99,7 @@ Converts a Git repository to an Aze repository.
 - Stops if the source folder is not a Git repository.
 
 ### `status`
-Shows status of files.
+Shows status of files. Ignored files carry the `!` symbol and appear only with `--ignored` or `--all`.
 ```
     aze status [files] [--all] [--loose] [--clean] [--modified] [--added] [--deleted] [--missing] [--ignored]
 ```
@@ -111,6 +111,16 @@ Shows status of files.
 * `--deleted` : include deleted files.
 * `--missing` : include missing files.
 * `--ignored` : include ignored files.
+
+#### Ignore rules (`.aze-ignore`)
+A `.aze-ignore` file in the working folder root assigns the `eIgnored` status to matching untracked files:
+* One pattern per line; empty lines and lines starting with `#` are skipped.
+* `*` matches any characters except `/`, `?` matches one character except `/`, and `**` matches across `/`.
+* A trailing `/` limits the pattern to folder contents.
+* A leading `/`, or a pattern containing `/`, anchors to the working folder root; other patterns match a file or folder name at any depth.
+* A leading `!` negates the pattern; the last matching pattern wins.
+* The `.aze` folder is always excluded, and `.aze-ignore` is not ignored unless listed explicitly.
+* Ignored untracked files stay out of diffs, stashes and clean-up deletion; staging an ignored file by name tracks it.
 
 ### `stage`
 Adds some files to the stage.

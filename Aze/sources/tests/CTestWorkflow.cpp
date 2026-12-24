@@ -4,6 +4,7 @@
 #include <QFile>
 
 // AzeLib
+#include "CIgnoreRules.h"
 #include "CRepository.h"
 #include "CUtils.h"
 
@@ -413,6 +414,126 @@ void CTestWorkflow::testCleanUp()
     STATUS(sResult);
     QVERIFY(not sResult.contains(sFilePath));
     QVERIFY(not sResult.contains(sLoosePath));
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/***************************************************************************/
+/*!
+* \brief Test ignore rules read from the working folder .aze-ignore file.
+*/
+/***************************************************************************/
+void CTestWorkflow::testIgnoreRules()
+{
+    QString sTracked = "Files/Tracked.txt";
+    QString sLoose = "Files/Loose.txt";
+    QString sLog = "Files/debug.log";
+    QString sNestedLog = "Files/OtherFiles/trace.log";
+    QString sKeptLog = "Files/keep.log";
+    QString sBuildOutput = "Files/build/output.o";
+    QString sTempCache = "Files/Temp/cache.bin";
+    QString sTempKept = "Files/Temp/keep.txt";
+    QString sHidden = ".env";
+    QString sResult;
+
+    QString sRules =
+            "# ignore build artifacts and logs\n"
+            "*.log\n"
+            "build/\n"
+            "Files/Temp/\n"
+            "!Files/keep.log\n"
+            "!Files/Temp/keep.txt\n"
+            ".env\n";
+
+    INIT();
+    QVERIFY(QDir().mkpath("Files/build"));
+    QVERIFY(QDir().mkpath("Files/Temp"));
+    QVERIFY(createFile(sTracked, "tracked"));
+    STAGE(sTracked);
+    COMMIT("IR1");
+
+    QVERIFY(createFile(Aze::CIgnoreRules::s_sFileName, sRules));
+    QVERIFY(createFile(sLoose, "loose"));
+    QVERIFY(createFile(sLog, "debug"));
+    QVERIFY(createFile(sNestedLog, "trace"));
+    QVERIFY(createFile(sKeptLog, "kept"));
+    QVERIFY(createFile(sBuildOutput, "object"));
+    QVERIFY(createFile(sTempCache, "cache"));
+    QVERIFY(createFile(sTempKept, "kept"));
+    QVERIFY(createFile(sHidden, "secret"));
+
+    STATUS(sResult);
+    QVERIFY(sResult.contains("All files are clean"));
+    QVERIFY(not sResult.contains("!"));
+    QVERIFY(not sResult.contains(sLog));
+    QVERIFY(not sResult.contains(sNestedLog));
+    QVERIFY(not sResult.contains(sBuildOutput));
+    QVERIFY(not sResult.contains(sTempCache));
+    QVERIFY(not sResult.contains(sHidden));
+
+    STATUS_WITH_FILTER(sResult, QString("--%1").arg(CConstants::s_sSwitchAll));
+    QVERIFY(sResult.contains("~ " + sLoose));
+    QVERIFY(sResult.contains("~ " + sKeptLog));
+    QVERIFY(sResult.contains("~ " + sTempKept));
+    QVERIFY(sResult.contains("  " + sTracked));
+    QVERIFY(sResult.contains("! " + sLog));
+    QVERIFY(sResult.contains("! " + sNestedLog));
+    QVERIFY(sResult.contains("! " + sBuildOutput));
+    QVERIFY(sResult.contains("! " + sTempCache));
+    QVERIFY(sResult.contains("! " + sHidden));
+
+    STATUS_WITH_FILTER(sResult, QString("--%1").arg(CConstants::s_sSwitchIgnored));
+    QVERIFY(sResult.contains("! " + sLog));
+    QVERIFY(sResult.contains("! " + sNestedLog));
+    QVERIFY(sResult.contains("! " + sBuildOutput));
+    QVERIFY(sResult.contains("! " + sTempCache));
+    QVERIFY(sResult.contains("! " + sHidden));
+    QVERIFY(not sResult.contains(sKeptLog));
+    QVERIFY(not sResult.contains(sTempKept));
+    QVERIFY(not sResult.contains(sLoose));
+    QVERIFY(not sResult.contains(Aze::CIgnoreRules::s_sFileName));
+
+    STATUS_WITH_FILTER(sResult, sLog);
+    QCOMPARE(sResult, QString("Status of working directory files, on branch trunk:\n! %1\n").arg(sLog));
+
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        QVERIFY(not oRepository.diffWorkingDirectory().contains(sLog));
+        QVERIFY(not oRepository.diffWorkingDirectory().contains(sBuildOutput));
+        QVERIFY(not oRepository.diffWorkingDirectory().contains(sHidden));
+    }
+
+    QVERIFY(CLEAN_UP() == expectedCode(Aze::CError::eNone));
+    QVERIFY(not QFile(sLoose).exists());
+    QVERIFY(QFile(sLog).exists());
+    QVERIFY(QFile(sBuildOutput).exists());
+    QVERIFY(QFile(sHidden).exists());
+
+    // Explicit staging overrides ignore rules, and tracked files stay visible
+    QVERIFY(STAGE(sLog) == expectedCode(Aze::CError::eNone));
+    COMMIT("IR2");
+    STATUS_WITH_FILTER(sResult, QString("--%1").arg(CConstants::s_sSwitchIgnored));
+    QVERIFY(not sResult.contains(sLog));
+    STATUS_WITH_FILTER(sResult, QString("--%1").arg(CConstants::s_sSwitchClean));
+    QVERIFY(sResult.contains("  " + sLog));
+
+    // Editing .aze-ignore refreshes the cached status on the same repository
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        QCOMPARE(oRepository.checkStatus({}), Aze::CEnums::eClean);
+        bool bIgnoredBefore = false;
+        for (const Aze::CFile& tFile : oRepository.fileStatus({}))
+            if (tFile.relativeName() == sBuildOutput && tFile.status() == Aze::CEnums::eIgnored)
+                bIgnoredBefore = true;
+        QVERIFY(bIgnoredBefore);
+
+        QVERIFY(createFile(Aze::CIgnoreRules::s_sFileName, "*.log\n"));
+        QCOMPARE(oRepository.checkStatus({}), Aze::CEnums::eClean);
+        for (const Aze::CFile& tFile : oRepository.fileStatus({}))
+            QVERIFY(not (tFile.relativeName() == sBuildOutput && tFile.status() == Aze::CEnums::eIgnored));
+    }
 }
 
 //-------------------------------------------------------------------------------------------------

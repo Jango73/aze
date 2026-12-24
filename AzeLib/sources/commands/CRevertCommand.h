@@ -6,6 +6,7 @@
 
 // Application
 #include "CBaseCommand.h"
+#include "../CIgnoreRules.h"
 #include "../objects/CCommit.h"
 
 //-------------------------------------------------------------------------------------------------
@@ -47,6 +48,7 @@ public:
 
 protected:
 
+    CIgnoreRules    m_oIgnoreRules;
     bool            m_bAllowFileDelete;
     CCommit*        m_pWorkingDirectory;
     QStringList     m_lFileNames;

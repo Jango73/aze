@@ -130,6 +130,9 @@ public:
     // Protected control methods
     //-------------------------------------------------------------------------------------------------
 
+    //! Returns the relative names of files in the current branch tip and in the stage
+    QStringList trackedFileNames() const;
+
     //!
     void getCommitAncestorListRecurse(
             QList<QPair<int, QString>>& lCommitList,

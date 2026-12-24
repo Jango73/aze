@@ -3,11 +3,9 @@
 #include <QDebug>
 #include <QFile>
 
-// qt-plus
-#include "File/CDirectoryListing.h"
-
 // Application
 #include "CCommitFunctions.h"
+#include "../CIgnoreRules.h"
 #include "../CStrings.h"
 #include "../CUtils.h"
 
@@ -552,6 +550,43 @@ CError::EErrorCode CCommitFunctions::threeWayMerge(CCommit* pBaseCommit, CCommit
 
 //-------------------------------------------------------------------------------------------------
 
+QStringList CCommitFunctions::trackedFileNames() const
+{
+    QStringList lReturnValue;
+    QString sBranchName = m_pDatabase->currentBranchName();
+
+    if (not sBranchName.isEmpty())
+    {
+        CBranch* pBranch = m_pDatabase->getBranch(sBranchName, nullptr);
+
+        if (IS_NOT_NULL(pBranch) && not pBranch->tipCommitId().isEmpty())
+        {
+            CCommit* pTipCommit = m_pDatabase->getCommit(pBranch->tipCommitId(), nullptr);
+
+            if (IS_NOT_NULL(pTipCommit))
+            {
+                lReturnValue << pTipCommit->files().keys();
+                delete pTipCommit;
+            }
+        }
+
+        delete pBranch;
+    }
+
+    CCommit* pStagingCommit = CCommit::fromFile(
+                m_pDatabase->composeCommitFileName(CStrings::s_sStagingCommitFileName), nullptr, "");
+
+    if (IS_NOT_NULL(pStagingCommit))
+    {
+        lReturnValue << pStagingCommit->files().keys();
+        delete pStagingCommit;
+    }
+
+    return lReturnValue;
+}
+
+//-------------------------------------------------------------------------------------------------
+
 CCommit* CCommitFunctions::folderAsCommit(QObject* owner, QString sRootPath)
 {
     CCommit* pNewCommit = new CCommit(owner);
@@ -559,10 +594,8 @@ CCommit* CCommitFunctions::folderAsCommit(QObject* owner, QString sRootPath)
     if (sRootPath.isEmpty())
         sRootPath = m_pDatabase->rootPath();
 
-    // List contents of folder
-    CDirectoryListing tDirectory;
-    tDirectory.addIgnoreName(CStrings::s_sPathAzeDataRootPath);
-    tDirectory.setRootPath(sRootPath);
+    CIgnoreRules oIgnoreRules(m_pDatabase->rootPath());
+    QStringList lTrackedNames = trackedFileNames();
 
     // Add listed files to the commit
     // The identifier is read from the working folder hash cache when file
@@ -571,15 +604,15 @@ CCommit* CCommitFunctions::folderAsCommit(QObject* owner, QString sRootPath)
     // Other modules reuse the cache the same way: resolve the identifier
     // through the cache, then pass it to CCommit::addFile so no second
     // computation happens
-    for (const CDirectoryListingItem& sFile : tDirectory.files())
+    for (const QString& sRelativeName : CIgnoreRules::folderFiles(sRootPath))
     {
-        if (not sFile.isFolder())
-        {
-            QString sAbsoluteFileName = CUtils::absoluteFileName(sRootPath, sFile.relativeName());
-            QString sIdentifier = m_pFileHashCache->identifierForFile(sAbsoluteFileName);
-            CFileAttributes tAttributes = CFileAttributes::fromLocalFile(sAbsoluteFileName);
-            pNewCommit->addFile(m_pDatabase, CFileEntry(sFile.relativeName(), sIdentifier, tAttributes));
-        }
+        if (oIgnoreRules.isIgnored(sRelativeName) && not lTrackedNames.contains(sRelativeName))
+            continue;
+
+        QString sAbsoluteFileName = CUtils::absoluteFileName(sRootPath, sRelativeName);
+        QString sIdentifier = m_pFileHashCache->identifierForFile(sAbsoluteFileName);
+        CFileAttributes tAttributes = CFileAttributes::fromLocalFile(sAbsoluteFileName);
+        pNewCommit->addFile(m_pDatabase, CFileEntry(sRelativeName, sIdentifier, tAttributes));
     }
 
     return pNewCommit;

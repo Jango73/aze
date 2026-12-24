@@ -6,6 +6,7 @@
 
 // Application
 #include "CStatusCommand.h"
+#include "../CIgnoreRules.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
 #include "../objects/CWorkingFolderWriter.h"
@@ -142,6 +143,25 @@ CError::EErrorCode CStatusCommand::execute()
                 (*m_pFileStatus) << file;
             }
         }
+    }
+
+    // Traverse ignored files of the working folder
+    CIgnoreRules oIgnoreRules(m_pRepository->database()->rootPath());
+
+    for (const QString& sRelativeName : oIgnoreRules.ignoredFiles())
+    {
+        if (lProcessedFiles.contains(sRelativeName))
+            continue;
+
+        QString sAbsoluteName = m_pRepository->database()->absoluteFileName(sRelativeName);
+        QString sStartPathRelativeName = m_pRepository->database()->startRelativeFileName(sAbsoluteName);
+
+        CFile file;
+        file.setRelativeName(sStartPathRelativeName);
+        file.setStatus(CEnums::eIgnored);
+
+        lProcessedFiles[sRelativeName] = 0;
+        (*m_pFileStatus) << file;
     }
 
     return CError::eNone;

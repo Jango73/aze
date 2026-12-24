@@ -303,6 +303,7 @@ public:
 private:
 
     QList<CFile> m_lFiles;
+    QString m_sIgnoreSignature;
 };
 
 }

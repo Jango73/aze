@@ -178,7 +178,7 @@ void CConstants::initCommandMap()
     s_mHelp[CConstants::s_sSwitchRevert]                = tr("Reverts some files using tip commit.");
     s_mHelp[CConstants::s_sSwitchSaveStash]             = tr("Saves changed files and cleans up the working directory.");
     s_mHelp[CConstants::s_sSwitchSetRemoteHost]         = tr("Sets the remote host name for this repository (e.g. http://myhost.com:8080).");
-    s_mHelp[CConstants::s_sSwitchShowStatus]            = tr("Shows status of files.");
+    s_mHelp[CConstants::s_sSwitchShowStatus]            = tr("Shows status of files. Read ignore patterns from .aze-ignore in the working folder root.");
     s_mHelp[CConstants::s_sSwitchStage]                 = tr("Adds some files to the staged.");
     s_mHelp[CConstants::s_sSwitchSwitchToBranch]        = tr("Switches to a branch.");
     s_mHelp[CConstants::s_sSwitchListBranches]          = tr("Lists the branches, marking the current branch with an asterisk.");
