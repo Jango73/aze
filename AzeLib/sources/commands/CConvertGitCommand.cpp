@@ -69,7 +69,9 @@ CConvertGitCommand::CConvertGitCommand(CRepository* pRepository, const QString& 
 /*!
     Converts the Git repository to an Aze repository. \br\br
     The Git folder is archived to `.aze/git-backup.zip` and deleted only after the
-    full conversion succeeds and only when no distinct target path was given. \br
+    full conversion succeeds and only when no distinct target path was given. When a
+    distinct target path is given, the Git folder is left untouched and no backup
+    archive is written. \br
 */
 CError::EErrorCode CConvertGitCommand::execute()
 {
@@ -79,7 +81,7 @@ CError::EErrorCode CConvertGitCommand::execute()
         return CError::eNotAGitRepository;
 
     QString sBackupFileName = QDir(m_pRepository->database()->dataPath()).filePath(CStrings::s_sGitBackupFileName);
-    if (QFileInfo::exists(sBackupFileName))
+    if (m_bDeleteGit and QFileInfo::exists(sBackupFileName))
         return CError::eGitBackupAlreadyExists;
 
     QDir tAzeDirectory(m_pRepository->database()->dataPath());
@@ -120,19 +122,22 @@ CError::EErrorCode CConvertGitCommand::execute()
 
     m_pRepository->setOk(true);
 
-    QDir().mkpath(m_pRepository->database()->dataPath());
-    CZipArchiveWriter tZipWriter;
-    if (not tZipWriter.compressDirectory(tGitRepository.gitFolder(), sBackupFileName))
+    if (m_bDeleteGit)
     {
-        QFile::remove(sBackupFileName);
-        rollback(bAzeExisted);
-        return CError::eCouldNotConvertFromGit;
-    }
+        QDir().mkpath(m_pRepository->database()->dataPath());
+        CZipArchiveWriter tZipWriter;
+        if (not tZipWriter.compressDirectory(tGitRepository.gitFolder(), sBackupFileName))
+        {
+            QFile::remove(sBackupFileName);
+            rollback(bAzeExisted);
+            return CError::eCouldNotConvertFromGit;
+        }
 
-    if (m_bDeleteGit and not QDir(tGitRepository.gitFolder()).removeRecursively())
-    {
-        rollback(bAzeExisted);
-        return CError::eCouldNotConvertFromGit;
+        if (not QDir(tGitRepository.gitFolder()).removeRecursively())
+        {
+            rollback(bAzeExisted);
+            return CError::eCouldNotConvertFromGit;
+        }
     }
 
     for (const QString& sWarning : sWarnings)

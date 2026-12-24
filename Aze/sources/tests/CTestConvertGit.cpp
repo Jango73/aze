@@ -86,7 +86,7 @@ void CTestConvertGit::testConvertPackedRepository()
 
     QVERIFY(QDir("git-packed/.git").exists());
     QVERIFY(QDir("aze-packed/.aze").exists());
-    QVERIFY(QFileInfo::exists("aze-packed/.aze/git-backup.zip"));
+    QVERIFY(not QFileInfo::exists("aze-packed/.aze/git-backup.zip"));
 
     QDir::setCurrent("aze-packed");
     QString sBranches = exec({ "list-branches" });
@@ -113,7 +113,7 @@ void CTestConvertGit::testConvertFromToPaths()
     QVERIFY(QDir("git-src/.git").exists());
     QVERIFY(not QDir("git-src/.aze").exists());
     QVERIFY(QDir("aze-out/.aze").exists());
-    QVERIFY(QFileInfo::exists("aze-out/.aze/git-backup.zip"));
+    QVERIFY(not QFileInfo::exists("aze-out/.aze/git-backup.zip"));
 
     QDir::setCurrent("aze-out");
     QString sBranches = exec({ "list-branches" });
@@ -176,7 +176,7 @@ void CTestConvertGit::testConvertToOnlyKeepsGit()
     QVERIFY(QDir("git-to/.git").exists());
     QVERIFY(not QDir("git-to/.aze").exists());
     QVERIFY(QDir("aze-only-out/.aze").exists());
-    QVERIFY(QFileInfo::exists("aze-only-out/.aze/git-backup.zip"));
+    QVERIFY(not QFileInfo::exists("aze-only-out/.aze/git-backup.zip"));
 
     QDir("aze-only-out").removeRecursively();
     QDir("git-to").removeRecursively();
