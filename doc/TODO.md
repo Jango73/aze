@@ -70,7 +70,7 @@
 - [x] TODO-051 - Add a `rename-branch` command which renames the branch file and updates the current branch pointer because branches can only be created and deleted.
 
 ## History rewriting and inspection
-- [ ] TODO-057 - Implement a `move-tip` command which moves the current branch tip to an arbitrary commit with working folder update because `revert` and `clean-up` restore files only from the tip commit.
+- [x] TODO-057 - Implement a `move-tip` command which moves the current branch tip to an arbitrary commit with working folder update because `revert` and `clean-up` restore files only from the tip commit.
 - [ ] TODO-058 - Implement a `revert-commit` command which records an inverse commit for a given identifier because the existing `revert` restores working folder files without recording history.
 - [x] TODO-062 - Add `merge --abort` and `merge --continue` handling around conflict markers because a conflicted merge has no controlled exit or resume path.
 

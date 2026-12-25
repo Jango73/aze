@@ -23,6 +23,7 @@ Test file root: `Aze/sources/tests/`.
 | `amend` | Rewrites the tip commit with staged content, preserving parents; supports message-only rewrite and `user.author` fallback before keeping the tip author | `CTestWorkflow::testAmend` (`CTestWorkflow.cpp`); `CTestConfig::testDefaultAuthor`; rewrite path also exercised in `CTestRemote::testRemotePush`, `CTestServe::testServePush`, `CTestPrune::testPrune`, `CTestMassive::testMassive` |
 | `config` | Manages global user configuration stored outside any repository (`user.author`, `init.defaultBranch`, `alias.<name>`); lists settings, gets, sets or unsets one key, validates keys and branch names, expands aliases with chain and recursion detection; `AZE_CONFIG_FILE` overrides the file path | `CTestConfig::testConfigValues`, `testDefaultAuthor`, `testDefaultBranch`, `testAliases`, `testGlobalScope` (`CTestConfig.cpp`) |
 | `clean-up` | Clears the stage, restores tracked files, deletes loose files | `CTestWorkflow::testCleanUp` (`CTestWorkflow.cpp`) |
+| `move-tip` | Moves the current branch tip to an existing commit and updates the working folder to that commit; refuses an empty or unknown commit identifier and a non-empty stage | `CTestWorkflow::testMoveTip` (`CTestWorkflow.cpp`) |
 
 ## Branches, history, diff, stash
 

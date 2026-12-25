@@ -414,6 +414,31 @@ Aze::CError::EErrorCode CAzeClient::move()
 
 //-------------------------------------------------------------------------------------------------
 
+Aze::CError::EErrorCode CAzeClient::moveTip()
+{
+    // Repository sanity check
+    RETURN_WHEN_FALSE(isASainRepository(), Aze::CError::eNotARepository);
+
+    if (m_tArguments.m_lFilesAndIds.isEmpty())
+    {
+        reportError(Aze::CError::eNoCommitIdGiven);
+        return Aze::CError::eNoCommitIdGiven;
+    }
+
+    Aze::CError::EErrorCode eCode = m_pRepository->moveTip(m_tArguments.m_lFilesAndIds[0], true);
+
+    if (eCode != Aze::CError::eNone)
+        return eCode;
+
+    RETURN_WHEN_ERROR(m_pRepository->writeCurrentBranch(), Aze::CError::eCouldNotWriteCurrentBranch);
+
+    RETURN_WHEN_ERROR(m_pRepository->writeStage(), Aze::CError::eCouldNotWriteStage);
+
+    return Aze::CError::eNone;
+}
+
+//-------------------------------------------------------------------------------------------------
+
 Aze::CError::EErrorCode CAzeClient::remove()
 {
     // Repository sanity check

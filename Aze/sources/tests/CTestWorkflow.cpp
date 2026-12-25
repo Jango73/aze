@@ -420,6 +420,93 @@ void CTestWorkflow::testCleanUp()
 
 /***************************************************************************/
 /*!
+* \brief Test move-tip moving the current branch tip and updating the working folder.
+*/
+/***************************************************************************/
+void CTestWorkflow::testMoveTip()
+{
+    QString sFilePath = "Files/MoveTipTest.txt";
+    QString sOtherPath = "Files/MoveTipOther.txt";
+    QString sResult, sFileContent;
+
+    QString sC1("MT1\n--");
+    QString sC2("MT2\n--");
+    QString sC3("MT3\n--");
+
+    INIT();
+
+    QVERIFY(createFile(sFilePath, sC1));
+    QVERIFY(STAGE(sFilePath) == expectedCode(Aze::CError::eNone));
+    COMMIT("MT1");
+
+    QString sId1;
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        sId1 = oRepository.tipCommit()->id();
+        QVERIFY(not sId1.isEmpty());
+    }
+
+    QVERIFY(createFile(sFilePath, sC2));
+    QVERIFY(STAGE(sFilePath) == expectedCode(Aze::CError::eNone));
+    COMMIT("MT2");
+
+    QString sId2;
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        sId2 = oRepository.tipCommit()->id();
+        QVERIFY(not sId2.isEmpty());
+    }
+
+    QVERIFY(createFile(sOtherPath, sC3));
+    QVERIFY(STAGE(sOtherPath) == expectedCode(Aze::CError::eNone));
+    COMMIT("MT3");
+
+    QString sId3;
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        sId3 = oRepository.tipCommit()->id();
+        QVERIFY(not sId3.isEmpty());
+    }
+
+    QVERIFY(MOVE_TIP(sId1) == expectedCode(Aze::CError::eNone));
+
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        QCOMPARE(oRepository.tipCommit()->id(), sId1);
+    }
+
+    QVERIFY(readFile(sFilePath, sFileContent));
+    QVERIFY(sFileContent == sC1);
+    QVERIFY(not QFile(m_sFilesFolderPath + "/MoveTipOther.txt").exists());
+
+    QVERIFY(MOVE_TIP(sId3) == expectedCode(Aze::CError::eNone));
+
+    {
+        Aze::CRepository oRepository(m_sRootPath);
+        QVERIFY(oRepository.ok());
+        QCOMPARE(oRepository.tipCommit()->id(), sId3);
+    }
+
+    QVERIFY(readFile(sFilePath, sFileContent));
+    QVERIFY(sFileContent == sC2);
+    QVERIFY(readFile(sOtherPath, sFileContent));
+    QVERIFY(sFileContent == sC3);
+
+    QVERIFY(MOVE_TIP("deadbeef") == expectedCode(Aze::CError::eUnknownCommit));
+
+    QVERIFY(createFile(sFilePath, "dirty\n--"));
+    QVERIFY(STAGE(sFilePath) == expectedCode(Aze::CError::eNone));
+    QVERIFY(MOVE_TIP(sId2) == expectedCode(Aze::CError::eStageNotEmpty));
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/***************************************************************************/
+/*!
 * \brief Test ignore rules read from the working folder .aze-ignore file.
 */
 /***************************************************************************/

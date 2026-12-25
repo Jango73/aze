@@ -34,6 +34,7 @@ set(AZELIB_SOURCES
     sources/commands/CMergeCommand.cpp
     sources/commands/CMergeContinueCommand.cpp
     sources/commands/CMoveCommand.cpp
+    sources/commands/CMoveTipCommand.cpp
     sources/commands/CPatchCommand.cpp
     sources/commands/CPopStashCommand.cpp
     sources/commands/CPruneCommand.cpp
@@ -113,6 +114,7 @@ set(AZELIB_HEADERS
     sources/commands/CMergeCommand.h
     sources/commands/CMergeContinueCommand.h
     sources/commands/CMoveCommand.h
+    sources/commands/CMoveTipCommand.h
     sources/commands/CPatchCommand.h
     sources/commands/CPopStashCommand.h
     sources/commands/CPruneCommand.h

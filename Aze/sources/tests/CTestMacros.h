@@ -251,6 +251,13 @@
     __VA_ARGS__ \
     })
 
+#define MOVE_TIP(a) \
+    exec({ \
+    CConstants::s_sSwitchMoveTip, \
+    QString("--%1").arg(SILENT_OR_DEBUG), \
+    a \
+    })
+
 #define CLEAN_UP() \
     exec({ \
     CConstants::s_sSwitchCleanUp, \

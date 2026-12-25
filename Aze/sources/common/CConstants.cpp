@@ -28,6 +28,7 @@ const char* CConstants::s_sSwitchInitRepository             = "init";
 const char* CConstants::s_sSwitchLog                        = "log";
 const char* CConstants::s_sSwitchMerge                      = "merge";
 const char* CConstants::s_sSwitchMove                       = "move";
+const char* CConstants::s_sSwitchMoveTip                    = "move-tip";
 const char* CConstants::s_sSwitchPatch                      = "patch";
 const char* CConstants::s_sSwitchPopStash                   = "pop-stash";
 const char* CConstants::s_sSwitchPrune                      = "prune";
@@ -130,6 +131,7 @@ void CConstants::initCommandMap()
     s_mCommands[CConstants::s_sSwitchLog]               = CConstants::eCommandLog;
     s_mCommands[CConstants::s_sSwitchMerge]             = CConstants::eCommandMerge;
     s_mCommands[CConstants::s_sSwitchMove]              = CConstants::eCommandMove;
+    s_mCommands[CConstants::s_sSwitchMoveTip]           = CConstants::eCommandMoveTip;
     s_mCommands[CConstants::s_sSwitchPatch]             = CConstants::eCommandPatch;
     s_mCommands[CConstants::s_sSwitchPopStash]          = CConstants::eCommandPopStash;
     s_mCommands[CConstants::s_sSwitchPrune]             = CConstants::eCommandPrune;
@@ -167,6 +169,7 @@ void CConstants::initCommandMap()
     s_mHelp[CConstants::s_sSwitchLog]                   = tr("Shows a log of a branch.");
     s_mHelp[CConstants::s_sSwitchMerge]                 = tr("Merges a branch onto the current one. Use --abort to discard a pending merge or --continue to commit resolved conflicts.");
     s_mHelp[CConstants::s_sSwitchMove]                  = tr("Moves some files.");
+    s_mHelp[CConstants::s_sSwitchMoveTip]               = tr("Moves the current branch tip to an existing commit and updates the working folder.");
     s_mHelp[CConstants::s_sSwitchPatch]                 = tr("Apply a patch (diff) to the repository.");
     s_mHelp[CConstants::s_sSwitchPopStash]              = tr("Restores the contents of a stash.");
     s_mHelp[CConstants::s_sSwitchPrune]                 = tr("Deletes unreachable commits and objects. Use --dry-run to list candidates and --retention to set the grace period in seconds.");

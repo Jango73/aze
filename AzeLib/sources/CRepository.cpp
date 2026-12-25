@@ -39,6 +39,7 @@
 #include "commands/CStatusCommand.h"
 #include "commands/CSwitchToBranchCommand.h"
 #include "commands/CUnstageCommand.h"
+#include "commands/CMoveTipCommand.h"
 
 namespace Aze {
 
@@ -190,6 +191,17 @@ CError::EErrorCode CRepository::deleteBranch(const QString& sName, bool bForce)
 CError::EErrorCode CRepository::deleteTag(const QString& sName, bool bForce)
 {
     return CDeleteTagCommand(this, sName, bForce).execute();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Moves the current branch tip to \a sCommitId and updates the working folder. \br\br
+    \a bAllowFileDelete allows deletion of files missing from the destination commit. \br
+*/
+CError::EErrorCode CRepository::moveTip(const QString& sCommitId, bool bAllowFileDelete)
+{
+    return CMoveTipCommand(this, sCommitId, bAllowFileDelete).execute();
 }
 
 //-------------------------------------------------------------------------------------------------

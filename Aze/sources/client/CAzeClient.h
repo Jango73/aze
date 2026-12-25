@@ -104,6 +104,9 @@ public:
     //! Moves some files
     Aze::CError::EErrorCode move();
 
+    //! Moves the current branch tip to an existing commit
+    Aze::CError::EErrorCode moveTip();
+
     //! Removes some files
     Aze::CError::EErrorCode remove();
 

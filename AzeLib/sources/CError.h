@@ -106,7 +106,10 @@ public:
         eInvalidConfigValue                   = 0x4F,
         eConfigKeyNotFound                    = 0x50,
         eConfigWriteFailed                    = 0x51,
-        eAliasLoop                            = 0x52
+        eAliasLoop                            = 0x52,
+        eNoCommitIdGiven                      = 0x53,
+        eUnknownCommit                        = 0x54,
+        eCouldNotMoveTip                      = 0x55
     };
 
     Q_ENUM(EErrorCode)

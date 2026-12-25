@@ -43,6 +43,7 @@ public:
         eCommandLog,
         eCommandMerge,
         eCommandMove,
+        eCommandMoveTip,
         eCommandPatch,
         eCommandPopStash,
         eCommandPrune,
@@ -84,6 +85,7 @@ public:
     static const char* s_sSwitchLog;
     static const char* s_sSwitchMerge;
     static const char* s_sSwitchMove;
+    static const char* s_sSwitchMoveTip;
     static const char* s_sSwitchPatch;
     static const char* s_sSwitchPopStash;
     static const char* s_sSwitchPrune;

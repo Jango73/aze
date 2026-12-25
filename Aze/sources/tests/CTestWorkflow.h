@@ -39,6 +39,9 @@ private slots:
 
     //! Test ignore rules read from the working folder .aze-ignore file
     void testIgnoreRules();
+
+    //! Test move-tip moving the current branch tip and updating the working folder
+    void testMoveTip();
 };
 
 //-------------------------------------------------------------------------------------------------

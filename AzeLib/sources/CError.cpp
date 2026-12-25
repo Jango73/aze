@@ -97,6 +97,9 @@ QString CError::message(EErrorCode eCode)
     case eConfigKeyNotFound: return tr("Configuration key is not set: %1.");
     case eConfigWriteFailed: return tr("Could not write global configuration.");
     case eAliasLoop: return tr("Alias recursion detected for %1.");
+    case eNoCommitIdGiven: return tr("No commit identifier given.");
+    case eUnknownCommit: return tr("Unknown commit: %1.");
+    case eCouldNotMoveTip: return tr("Could not move tip.");
     }
 
     return tr("Generic error.");
@@ -189,7 +192,7 @@ CError::EErrorCode CError::fromResultNode(const CXMLNode& xNode)
     if (bOk == false)
         return eGeneric;
 
-    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eAliasLoop))
+    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eCouldNotMoveTip))
         return static_cast<EErrorCode>(iCode);
 
     return eGeneric;

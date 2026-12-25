@@ -116,6 +116,9 @@ public:
     //! bForce deletes a tag not merged into the current branch
     CError::EErrorCode deleteTag(const QString& sName, bool bForce = false);
 
+    //! Moves the current branch tip to an existing commit and updates the working folder
+    CError::EErrorCode moveTip(const QString& sCommitId, bool bAllowFileDelete = true);
+
     //! Renames the branch sOldName to sNewName, moving the current branch pointer when needed
     CError::EErrorCode renameBranch(const QString& sOldName, const QString& sNewName);
 

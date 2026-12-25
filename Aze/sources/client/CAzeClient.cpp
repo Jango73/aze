@@ -99,6 +99,7 @@ Aze::CError::EErrorCode CAzeClient::run()
     case CConstants::eCommandLog:               return log();
     case CConstants::eCommandMerge:             return merge();
     case CConstants::eCommandMove:              return move();
+    case CConstants::eCommandMoveTip:           return moveTip();
     case CConstants::eCommandPatch:             return patch();
     case CConstants::eCommandPopStash:          return popStash();
     case CConstants::eCommandPrune:             return prune();
