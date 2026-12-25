@@ -168,6 +168,15 @@ public:
     //!
     Aze::CError::EErrorCode postNetworkRequest(CXMLNode xRequest);
 
+protected:
+
+    //! Uploads large objects declared in \a xPushData as bounded chunks before the push payload
+    Aze::CError::EErrorCode uploadPushChunks(const CXMLNode& xPushData);
+
+    //! Fetches large objects declared in \a xPayload as bounded chunks and commits them
+    //! When \a pAssembledObjectPaths is set, assembled raw paths are recorded instead of committed
+    Aze::CError::EErrorCode downloadChunkedObjects(const CXMLNode& xPayload, Aze::CDatabase* pDatabase, QMap<QString, QString>* pAssembledObjectPaths = nullptr);
+
 protected slots:
 
     void onNetworkAccessFinished(QNetworkReply* pReply);

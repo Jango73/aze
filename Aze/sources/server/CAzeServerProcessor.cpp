@@ -5,6 +5,7 @@
 #include <QFileInfo>
 
 // Aze
+#include "CChunkedObjectTransfer.h"
 #include "CUtils.h"
 #include "CStrings.h"
 #include "CRemoteRepository.h"
@@ -24,7 +25,7 @@
     AZE Request format
 
     {
-    "request": "<Type of request: pull, push, push-announce, clone or delete-branch>"
+    "request": "<Type of request: pull, push, push-announce, clone, delete-branch, put-chunk or get-chunk>"
     "branch": "<Name of branch>"
     "root": "<Root commit Id of the pushed branch>"
     "tip": "<Tip commit Id>"
@@ -48,6 +49,10 @@
     by the shared history. Attributes only travel when both tips match,
     the full history travels on unknown or divergent client tip.
     A delete-branch request carries the branch name and the force flag.
+    Objects above the large object threshold carry a CHUNKED: marker with their
+    size and chunk count instead of inline base64 content. A put-chunk request
+    carries one bounded chunk of an object, and a get-chunk request fetches one
+    chunk of a stored object.
 */
 
 //-------------------------------------------------------------------------------------------------
@@ -64,7 +69,7 @@ CAzeServerProcessor::CAzeServerProcessor(quint16 iPort, const QHostAddress& tLis
     , m_sBasePath(QDir::currentPath())
     , m_iMaxPostBodyBytes(32 * 1024 * 1024)
     , m_iMaxCommitsPerPush(100000)
-    , m_iMaxObjectBytes(64 * 1024 * 1024)
+    , m_iMaxObjectBytes(Aze::CChunkedObjectTransfer::s_iDefaultMaxChunkedObjectBytes)
 {
     setRepositoriesBasePath(QDir::currentPath());
 
@@ -73,6 +78,7 @@ CAzeServerProcessor::CAzeServerProcessor(quint16 iPort, const QHostAddress& tLis
     m_mRequestFunctionMap[Aze::CStrings::s_sParamPushAnnounce] = servePushAnnounce;
     m_mRequestFunctionMap[Aze::CStrings::s_sParamClone] = serveClone;
     m_mRequestFunctionMap[Aze::CStrings::s_sParamDeleteBranch] = serveDeleteBranch;
+    m_mRequestFunctionMap[Aze::CStrings::s_sParamGetChunk] = serveGetChunk;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -357,6 +363,9 @@ CXMLNode CAzeServerProcessor::serveRequest(CWebContext& tContext, const CXMLNode
     // Get the IP
 //        QString sIP = tContext.m_sPeer;
 
+    if (sAction == Aze::CStrings::s_sParamPutChunk)
+        return servePutChunk(pRepository, tContext, xRequest);
+
     if (IS_NOT_NULL(m_mRequestFunctionMap[sAction]))
     {
         return m_mRequestFunctionMap[sAction](pRepository, tContext, xRequest);
@@ -427,6 +436,36 @@ CXMLNode CAzeServerProcessor::serveDeleteBranch(Aze::CRepository* pRepository, C
     Aze::CError::EErrorCode eCode = oRemoteRepository.applyDeleteBranchRequest(xRequest, sDetail);
 
     return Aze::CError::toResultNode(eCode, sDetail);
+}
+
+//-------------------------------------------------------------------------------------------------
+
+CXMLNode CAzeServerProcessor::servePutChunk(Aze::CRepository* pRepository, CWebContext& tContext, const CXMLNode& xRequest)
+{
+    Q_UNUSED(tContext)
+
+    QString sDetail;
+    Aze::CError::EErrorCode eCode = Aze::CChunkedObjectTransfer::applyPutChunkRequest(
+                xRequest, pRepository->database(), m_iMaxObjectBytes, sDetail);
+
+    return Aze::CError::toResultNode(eCode, sDetail);
+}
+
+//-------------------------------------------------------------------------------------------------
+
+CXMLNode CAzeServerProcessor::serveGetChunk(Aze::CRepository* pRepository, CWebContext& tContext, const CXMLNode& xRequest)
+{
+    Q_UNUSED(tContext)
+
+    CXMLNode xResponse;
+    QString sDetail;
+    Aze::CError::EErrorCode eCode = Aze::CChunkedObjectTransfer::buildGetChunkResponseFromRequest(
+                xRequest, pRepository->database(), xResponse, sDetail);
+
+    if (eCode != Aze::CError::eNone)
+        return Aze::CError::toResultNode(eCode, sDetail);
+
+    return xResponse;
 }
 
 //-------------------------------------------------------------------------------------------------

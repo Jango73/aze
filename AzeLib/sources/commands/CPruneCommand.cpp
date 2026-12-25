@@ -71,11 +71,15 @@ CError::EErrorCode CPruneCommand::execute()
 
     CError::EErrorCode eCommitCode = sweepCommits(sReachableCommits, tReferenceTime);
     CError::EErrorCode eObjectCode = sweepObjects(sReachableObjects, tReferenceTime);
+    bool bChunkCleanOk = m_pRepository->database()->cleanChunkStaging(m_bDryRun, m_iRetentionSeconds);
 
     if (eCommitCode != CError::eNone)
         return eCommitCode;
 
-    return eObjectCode;
+    if (eObjectCode != CError::eNone)
+        return eObjectCode;
+
+    return bChunkCleanOk ? CError::eNone : CError::eCouldNotPrune;
 }
 
 /************************************************************************/

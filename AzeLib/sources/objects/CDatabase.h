@@ -40,6 +40,7 @@ public:
     Q_FAST_PROPERTY(QString, s, commitPath, CommitPath)
     Q_FAST_PROPERTY(QString, s, objectPath, ObjectPath)
     Q_FAST_PROPERTY(QString, s, cachePath, CachePath)
+    Q_FAST_PROPERTY(QString, s, chunkStagingPath, ChunkStagingPath)
 
 public:
 
@@ -94,6 +95,9 @@ public:
 
     //!
     bool removeStash(const QString& sId);
+
+    //! Sweeps stale chunk staging folders using the given grace period
+    bool cleanChunkStaging(bool bDryRun, qint64 iRetentionSeconds);
 
     //! Returns a relative file name given a root path and an absolute path to a file
     QString relativeFileName(const QString& sFileName);

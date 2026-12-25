@@ -70,7 +70,7 @@ public:
     //! Sets the largest accepted commit node count in a push payload
     void setMaxCommitsPerPush(int iMax);
 
-    //! Sets the largest accepted decoded object size in bytes in a push payload
+    //! Sets the largest accepted decoded object size in bytes in a push or chunk upload
     void setMaxObjectBytes(qint64 iMax);
 
 protected:
@@ -105,6 +105,12 @@ protected:
 
     //!
     static CXMLNode serveDeleteBranch(Aze::CRepository* pRepository, CWebContext& tContext, const CXMLNode& xRequest);
+
+    //! Stages a put-chunk payload against the repository database
+    CXMLNode servePutChunk(Aze::CRepository* pRepository, CWebContext& tContext, const CXMLNode& xRequest);
+
+    //!
+    static CXMLNode serveGetChunk(Aze::CRepository* pRepository, CWebContext& tContext, const CXMLNode& xRequest);
 
     //-------------------------------------------------------------------------------------------------
     // Properties

@@ -5,6 +5,7 @@
 
 // Application
 #include "CCloneCommand.h"
+#include "../CChunkedObjectTransfer.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
 #include "../objects/CWorkingFolderWriter.h"
@@ -19,10 +20,11 @@ namespace Aze {
     \a xResponse is the clone payload built by CRemoteRepository::getCloneResponse \br
     \a sDetail receives message detail (branch name, object identifier) on failure \br
 */
-CCloneCommand::CCloneCommand(CRepository* pTargetRepository, const CXMLNode& xResponse, QString& sDetail)
+CCloneCommand::CCloneCommand(CRepository* pTargetRepository, const CXMLNode& xResponse, QString& sDetail, const QMap<QString, QString>& mAssembledObjectPaths)
     : CBaseCommand(pTargetRepository)
     , m_xResponse(xResponse)
     , m_sDetail(sDetail)
+    , m_mAssembledObjectPaths(mAssembledObjectPaths)
 {
 }
 
@@ -156,30 +158,18 @@ CError::EErrorCode CCloneCommand::initDatabase()
 
 CError::EErrorCode CCloneCommand::storeObjects()
 {
-    CXMLNodeList lObjects = m_xResponse.getNodesByTagName(CStrings::s_sParamObject);
+    QString sError;
 
-    for (const CXMLNode& xObject : lObjects)
+    for (auto tEntry = m_mAssembledObjectPaths.constBegin(); tEntry != m_mAssembledObjectPaths.constEnd(); ++tEntry)
     {
-        QString sObjectId = xObject.attributes()[CStrings::s_sParamId];
-        QString sContent = xObject.value();
-
-        if (sObjectId.isEmpty() || not sContent.startsWith(CStrings::s_sBase64Marker))
+        if (not CChunkedObjectTransfer::commitAssembledObject(m_pRepository->database(), tEntry.key(), tEntry.value(), sError))
         {
-            m_sDetail = CError::message(CError::eCloneRequestInvalid);
-            return CError::eCloneRequestInvalid;
-        }
-
-        sContent.remove(0, CStrings::s_sBase64Marker.length());
-        QByteArray baData = QByteArray::fromBase64(sContent.toLatin1());
-
-        if (not m_pRepository->database()->storeObject(sObjectId, baData))
-        {
-            m_sDetail = sObjectId;
+            m_sDetail = sError;
             return CError::eObjectStoreFailed;
         }
     }
 
-    return CError::eNone;
+    return storePayloadObjects(m_xResponse, m_sDetail, CError::eCloneRequestInvalid);
 }
 
 /************************************************************************/

@@ -5,6 +5,7 @@
 #include "Aze_global.h"
 
 // Qt
+#include <QMap>
 #include <QObject>
 #include <QDateTime>
 
@@ -99,7 +100,7 @@ public:
     //! Clones a repository from a clone response into the target folder
     //! Creates the `.aze` folder and copies branches, commits and objects
     //! sDetail optionally receives message detail (branch name, object identifier)
-    static CError::EErrorCode clone(const QString& sTargetPath, const CXMLNode& xResponse, QString& sDetail, QObject* parent = nullptr);
+    static CError::EErrorCode clone(const QString& sTargetPath, const CXMLNode& xResponse, QString& sDetail, QObject* parent = nullptr, const QMap<QString, QString>& mAssembledObjectPaths = QMap<QString, QString>());
 
     //! Creates a branch as sName
     CError::EErrorCode createBranch(const QString& sName);

@@ -3,6 +3,7 @@
 # mirroring the qmake build (include of qt-plus-nolib-web.pri).
 
 set(AZELIB_SOURCES
+    sources/CChunkedObjectTransfer.cpp
     sources/commits/CCommitDiffFunctions.cpp
     sources/commits/CCommitFunctions.cpp
     sources/commits/CCommitMergeFunctions.cpp
@@ -81,6 +82,7 @@ set(AZELIB_SOURCES
 )
 
 set(AZELIB_HEADERS
+    sources/CChunkedObjectTransfer.h
     sources/commits/CCommitDiffFunctions.h
     sources/commits/CCommitFunctions.h
     sources/commits/CCommitMergeFunctions.h
@@ -180,6 +182,8 @@ set(QTPLUS_SOURCES
     ../qt-plus/source/cpp/CSecureContext.cpp
     ../qt-plus/source/cpp/File/CFileUtilities.cpp
     ../qt-plus/source/cpp/File/CRollingFiles.cpp
+    ../qt-plus/source/cpp/File/CChunkAssembler.cpp
+    ../qt-plus/source/cpp/File/CChunkedTransfer.cpp
     ../qt-plus/source/cpp/File/CShardFileStore.cpp
     ../qt-plus/source/cpp/File/CDirectoryListing.cpp
     ../qt-plus/source/cpp/Web/CWebComposer.cpp
@@ -225,6 +229,8 @@ set(QTPLUS_HEADERS
     ../qt-plus/source/cpp/CSecureContext.h
     ../qt-plus/source/cpp/File/CFileUtilities.h
     ../qt-plus/source/cpp/File/CRollingFiles.h
+    ../qt-plus/source/cpp/File/CChunkAssembler.h
+    ../qt-plus/source/cpp/File/CChunkedTransfer.h
     ../qt-plus/source/cpp/File/CShardFileStore.h
     ../qt-plus/source/cpp/File/CDirectoryListing.h
     ../qt-plus/source/cpp/Web/CWebComposer.h

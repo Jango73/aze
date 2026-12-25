@@ -5,6 +5,7 @@
 #include <QFile>
 
 // Application
+#include "CChunkedObjectTransfer.h"
 #include "CRemoteRepository.h"
 #include "CUtils.h"
 #include "commands/CPullCommand.h"
@@ -495,10 +496,19 @@ void CRemoteRepository::appendCommitAndObjectNodes(CXMLNode& xResponse, const QS
             {
                 lSentObjectIds << sObjectId;
 
-                CXMLNode xObject(CStrings::s_sParamObject);
-                xObject.attributes()[CStrings::s_sParamId] = sObjectId;
-                xObject.setValue(CStrings::s_sBase64Marker + QString(m_pLocalRepository->database()->getObject(sObjectId).toBase64()));
-                xResponse << xObject;
+                QByteArray baContent = m_pLocalRepository->database()->getObject(sObjectId);
+
+                if (CChunkedObjectTransfer::shouldChunk(baContent.size()))
+                {
+                    xResponse << CChunkedObjectTransfer::buildChunkedObjectNode(sObjectId, baContent.size());
+                }
+                else
+                {
+                    CXMLNode xObject(CStrings::s_sParamObject);
+                    xObject.attributes()[CStrings::s_sParamId] = sObjectId;
+                    xObject.setValue(CStrings::s_sBase64Marker + QString(baContent.toBase64()));
+                    xResponse << xObject;
+                }
             }
         }
     }

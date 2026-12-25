@@ -3,11 +3,14 @@
 #include <QDebug>
 #include <QDir>
 #include <QEventLoop>
+#include <QFile>
 
 // qt-plus
-#include <CXMLNode.h>
+#include "File/CChunkAssembler.h"
+#include "CXMLNode.h"
 
 // Aze
+#include "CChunkedObjectTransfer.h"
 #include "CRemoteRepository.h"
 
 // Application
@@ -32,8 +35,14 @@ Aze::CError::EErrorCode CAzeClient::pull()
     if (eResponseCode != Aze::CError::eInvalidResponse)
         return eResponseCode;
 
+    CXMLNode xPullResponse = m_xLastResponse;
+    Aze::CError::EErrorCode eChunkCode = downloadChunkedObjects(xPullResponse, m_pRepository->database());
+
+    if (eChunkCode != Aze::CError::eNone)
+        return eChunkCode;
+
     QString sDetail;
-    Aze::CError::EErrorCode ePullCode = Aze::CRemoteRepository(m_pRepository).applyPullResponse(m_xLastResponse, sDetail);
+    Aze::CError::EErrorCode ePullCode = Aze::CRemoteRepository(m_pRepository).applyPullResponse(xPullResponse, sDetail);
 
     if (ePullCode != Aze::CError::eNone && ePullCode != Aze::CError::eMergeHasConflicts)
     {
@@ -86,6 +95,11 @@ Aze::CError::EErrorCode CAzeClient::push()
     if (xData.getNodesByTagName(Aze::CStrings::s_sParamCommit).isEmpty())
         return Aze::CError::eNone;
 
+    Aze::CError::EErrorCode eChunkCode = uploadPushChunks(xData);
+
+    if (eChunkCode != Aze::CError::eNone)
+        return eChunkCode;
+
     return postNetworkRequest(xData);
 }
 
@@ -116,8 +130,14 @@ Aze::CError::EErrorCode CAzeClient::pullTag()
     if (eResponseCode != Aze::CError::eInvalidResponse)
         return eResponseCode;
 
+    CXMLNode xPullResponse = m_xLastResponse;
+    Aze::CError::EErrorCode eChunkCode = downloadChunkedObjects(xPullResponse, m_pRepository->database());
+
+    if (eChunkCode != Aze::CError::eNone)
+        return eChunkCode;
+
     QString sDetail;
-    Aze::CError::EErrorCode ePullCode = Aze::CRemoteRepository(m_pRepository).applyPullResponse(m_xLastResponse, sDetail);
+    Aze::CError::EErrorCode ePullCode = Aze::CRemoteRepository(m_pRepository).applyPullResponse(xPullResponse, sDetail);
 
     if (ePullCode != Aze::CError::eNone && ePullCode != Aze::CError::eMergeHasConflicts)
     {
@@ -223,8 +243,18 @@ Aze::CError::EErrorCode CAzeClient::clone()
     if (eResponseCode != Aze::CError::eInvalidResponse)
         return eResponseCode;
 
+    CXMLNode xCloneResponse = m_xLastResponse;
+    QMap<QString, QString> mAssembledObjectPaths;
+    Aze::CError::EErrorCode eChunkCode = downloadChunkedObjects(xCloneResponse, nullptr, &mAssembledObjectPaths);
+
+    if (eChunkCode != Aze::CError::eNone)
+    {
+        reportError(eChunkCode);
+        return eChunkCode;
+    }
+
     QString sDetail;
-    Aze::CError::EErrorCode eCloneCode = Aze::CRepository::clone(sTargetPath, m_xLastResponse, sDetail, this);
+    Aze::CError::EErrorCode eCloneCode = Aze::CRepository::clone(sTargetPath, xCloneResponse, sDetail, this, mAssembledObjectPaths);
 
     if (eCloneCode != Aze::CError::eNone)
     {
@@ -284,6 +314,110 @@ void CAzeClient::onNetworkAccessFinished(QNetworkReply* pReply)
     }
 
     pReply->deleteLater();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+Aze::CError::EErrorCode CAzeClient::uploadPushChunks(const CXMLNode& xPushData)
+{
+    if (IS_NULL(m_pRepository))
+        return Aze::CError::eNotARepository;
+
+    QString sError;
+
+    for (const QString& sObjectId : Aze::CChunkedObjectTransfer::chunkedObjectIds(xPushData))
+    {
+        QVector<CChunkDescriptor> lChunks = Aze::CChunkedObjectTransfer::splitObject(m_pRepository->database(), sObjectId, sError);
+
+        if (lChunks.isEmpty())
+        {
+            reportError(Aze::CError::eObjectStoreFailed, sError);
+            return Aze::CError::eObjectStoreFailed;
+        }
+
+        for (const CChunkDescriptor& tChunk : lChunks)
+        {
+            Aze::CError::EErrorCode eNetworkCode = postNetworkRequest(Aze::CChunkedObjectTransfer::buildPutChunkRequest(tChunk));
+
+            if (eNetworkCode == Aze::CError::eNetworkError)
+                return eNetworkCode;
+
+            Aze::CError::EErrorCode eChunkCode = Aze::CError::fromResultNode(m_xLastResponse);
+
+            if (eChunkCode != Aze::CError::eNone)
+            {
+                reportError(eChunkCode, m_xLastResponse.attributes().value(Aze::CStrings::s_sParamMessage));
+                return eChunkCode;
+            }
+        }
+    }
+
+    return Aze::CError::eNone;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+Aze::CError::EErrorCode CAzeClient::downloadChunkedObjects(const CXMLNode& xPayload, Aze::CDatabase* pDatabase, QMap<QString, QString>* pAssembledObjectPaths)
+{
+    QString sStagingParent = pDatabase != nullptr
+            ? pDatabase->chunkStagingPath()
+            : QStringLiteral("%1/aze-clone-chunks").arg(QDir::tempPath());
+    QString sError;
+
+    for (const CXMLNode& xObject : xPayload.getNodesByTagName(Aze::CStrings::s_sParamObject))
+    {
+        if (not Aze::CChunkedObjectTransfer::isChunkedObjectNode(xObject))
+            continue;
+
+        QString sObjectId = xObject.attributes().value(Aze::CStrings::s_sParamId);
+        int iCount = 0;
+        qint64 iTotalBytes = 0;
+
+        if (not Aze::CChunkedObjectTransfer::parseChunkedObjectNode(xObject, iCount, iTotalBytes))
+            return Aze::CError::eInvalidResponse;
+
+        if (pDatabase != nullptr && pDatabase->fileWithIdExists(sObjectId))
+            continue;
+
+        CChunkAssembler oAssembler(sStagingParent, sObjectId);
+
+        for (int iIndex = 0; iIndex < iCount; iIndex++)
+        {
+            Aze::CError::EErrorCode eNetworkCode = postNetworkRequest(Aze::CChunkedObjectTransfer::buildGetChunkRequest(sObjectId, iIndex));
+
+            if (eNetworkCode == Aze::CError::eNetworkError)
+                return eNetworkCode;
+
+            if (m_xLastResponse.attributes().value(Aze::CStrings::s_sParamRequest) != Aze::CStrings::s_sParamGetChunk)
+                return Aze::CError::fromResultNode(m_xLastResponse);
+
+            CChunkDescriptor tChunk;
+
+            if (not Aze::CChunkedObjectTransfer::parseChunkNode(m_xLastResponse, tChunk, sError)
+                    || not oAssembler.addChunk(tChunk, sError))
+            {
+                oAssembler.discard();
+                return Aze::CError::eInvalidResponse;
+            }
+        }
+
+        QString sAssembledPath = QStringLiteral("%1/%2.assembled").arg(sStagingParent, sObjectId);
+
+        if (not oAssembler.finalize(sObjectId, sAssembledPath, sError))
+            return Aze::CError::eObjectStoreFailed;
+
+        if (pAssembledObjectPaths != nullptr)
+        {
+            (*pAssembledObjectPaths)[sObjectId] = sAssembledPath;
+        }
+        else if (not Aze::CChunkedObjectTransfer::commitAssembledObject(pDatabase, sObjectId, sAssembledPath, sError))
+        {
+            QFile::remove(sAssembledPath);
+            return Aze::CError::eObjectStoreFailed;
+        }
+    }
+
+    return Aze::CError::eNone;
 }
 
 //-------------------------------------------------------------------------------------------------

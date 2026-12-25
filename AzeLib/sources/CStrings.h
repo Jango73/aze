@@ -22,6 +22,7 @@ public:
     static const QString s_sNewLine;
     static const QString s_sNewLineEscaped;
     static const QString s_sBase64Marker;
+    static const QString s_sChunkedMarker;
     static const QString s_sPathIdSeparator;
     static const QString s_sItemSeparator;
     static const QString s_sCompressedXMLExtension;
@@ -31,6 +32,8 @@ public:
     static const QString s_sConflictMarkerEnd;
 
     static const QString s_sParamAuthor;
+    static const QString s_sParamChunkBytes;
+    static const QString s_sParamCount;
     static const QString s_sParamBranch;
     static const QString s_sParamBranches;
     static const QString s_sParamCode;
@@ -44,7 +47,9 @@ public:
     static const QString s_sParamError;
     static const QString s_sParamFiles;
     static const QString s_sParamForce;
+    static const QString s_sParamGetChunk;
     static const QString s_sParamId;
+    static const QString s_sParamIndex;
     static const QString s_sParamInfo;
     static const QString s_sParamIsMerge;
     static const QString s_sParamMessage;
@@ -54,11 +59,13 @@ public:
     static const QString s_sParamPull;
     static const QString s_sParamPush;
     static const QString s_sParamPushAnnounce;
+    static const QString s_sParamPutChunk;
     static const QString s_sParamRemoteHost;
     static const QString s_sParamRepository;
     static const QString s_sParamRequest;
     static const QString s_sParamResult;
     static const QString s_sParamRoot;
+    static const QString s_sParamSize;
     static const QString s_sParamStage;
     static const QString s_sParamStash;
     static const QString s_sParamStashList;
@@ -74,6 +81,7 @@ public:
     static const QString s_sPathAzeObjectPath;
     static const QString s_sPathAzeStashPath;
     static const QString s_sPathAzeCachePath;
+    static const QString s_sPathAzeChunkPath;
 
     static const QString s_sGitFolderName;
     static const QString s_sGitBackupFileName;

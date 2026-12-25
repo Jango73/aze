@@ -10,6 +10,7 @@
 #include "CTestServe.h"
 #include "CTestTag.h"
 #include "CTestCache.h"
+#include "CTestChunked.h"
 #include "CTestConfig.h"
 #include "CTestPrune.h"
 #include "CTestMassive.h"
@@ -91,6 +92,11 @@ int CTestAze::runAllTests()
 
     {
         CTestPrune oTest(m_sArgument0);
+        iStatus |= QTest::qExec(&oTest);
+    }
+
+    {
+        CTestChunked oTest(m_sArgument0);
         iStatus |= QTest::qExec(&oTest);
     }
 

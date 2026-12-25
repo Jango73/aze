@@ -5,6 +5,7 @@
 
 // Application
 #include "CBaseCommand.h"
+#include "../CChunkedObjectTransfer.h"
 #include "../CRepository.h"
 #include "../CStrings.h"
 
@@ -43,7 +44,34 @@ CError::EErrorCode CBaseCommand::storePayloadObjects(const CXMLNode& xPayload, Q
         QString sObjectId = xObject.attributes()[CStrings::s_sParamId];
         QString sContent = xObject.value();
 
-        if (sObjectId.isEmpty() || not sContent.startsWith(CStrings::s_sBase64Marker))
+        if (sObjectId.isEmpty())
+        {
+            sDetail = CError::message(eInvalidCode);
+            return eInvalidCode;
+        }
+
+        if (CChunkedObjectTransfer::isChunkedObjectNode(xObject))
+        {
+            if (not CChunkedObjectTransfer::isValidObjectId(sObjectId))
+            {
+                sDetail = CError::message(eInvalidCode);
+                return eInvalidCode;
+            }
+
+            int iCount = 0;
+            qint64 iTotalBytes = 0;
+
+            if (not CChunkedObjectTransfer::parseChunkedObjectNode(xObject, iCount, iTotalBytes)
+                    || not m_pRepository->database()->fileWithIdExists(sObjectId))
+            {
+                sDetail = sObjectId;
+                return CError::eObjectStoreFailed;
+            }
+
+            continue;
+        }
+
+        if (not sContent.startsWith(CStrings::s_sBase64Marker))
         {
             sDetail = CError::message(eInvalidCode);
             return eInvalidCode;

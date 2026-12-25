@@ -138,11 +138,11 @@ CError::EErrorCode CRepository::convertFromGit(const QString& sFromPath, const Q
     branch tip is extracted into the working folder. \br
     Sets \a sDetail and returns the failure reason when cloning fails. \br
 */
-CError::EErrorCode CRepository::clone(const QString& sTargetPath, const CXMLNode& xResponse, QString& sDetail, QObject* parent)
+CError::EErrorCode CRepository::clone(const QString& sTargetPath, const CXMLNode& xResponse, QString& sDetail, QObject* parent, const QMap<QString, QString>& mAssembledObjectPaths)
 {
     CRepository oTargetRepository(sTargetPath, parent, true);
 
-    return CCloneCommand(&oTargetRepository, xResponse, sDetail).execute();
+    return CCloneCommand(&oTargetRepository, xResponse, sDetail, mAssembledObjectPaths).execute();
 }
 
 //-------------------------------------------------------------------------------------------------

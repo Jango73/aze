@@ -5,6 +5,7 @@
 #include "../Aze_global.h"
 
 // Qt
+#include <QMap>
 #include <QStringList>
 
 // Application
@@ -27,7 +28,7 @@ public:
     // Constructor
     //-------------------------------------------------------------------------------------------------
 
-    CCloneCommand(CRepository* pTargetRepository, const CXMLNode& xResponse, QString& sDetail);
+    CCloneCommand(CRepository* pTargetRepository, const CXMLNode& xResponse, QString& sDetail, const QMap<QString, QString>& mAssembledObjectPaths = QMap<QString, QString>());
 
     //-------------------------------------------------------------------------------------------------
     // Control methods
@@ -75,9 +76,10 @@ protected:
 
 protected:
 
-    CXMLNode    m_xResponse;
-    QString&    m_sDetail;
-    QStringList m_lBranchNames;
+    CXMLNode                m_xResponse;
+    QString&                m_sDetail;
+    QMap<QString, QString>  m_mAssembledObjectPaths;
+    QStringList             m_lBranchNames;
     QString     m_sCurrentBranchName;
     QStringList m_lCommitIds;
 };

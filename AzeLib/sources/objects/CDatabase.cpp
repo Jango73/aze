@@ -3,6 +3,9 @@
 #include <QDebug>
 #include <QDir>
 
+// qt-plus
+#include "File/CChunkAssembler.h"
+
 // Application
 #include "CDatabase.h"
 #include "../CUtils.h"
@@ -27,6 +30,7 @@ CDatabase::CDatabase(const QString& sRootPath, QObject* parent)
     m_sCommitPath = QString("%1/%2").arg(m_sDataPath).arg(CStrings::s_sPathAzeCommitPath);
     m_sObjectPath = QString("%1/%2").arg(m_sDataPath).arg(CStrings::s_sPathAzeObjectPath);
     m_sCachePath = QString("%1/%2").arg(m_sDataPath).arg(CStrings::s_sPathAzeCachePath);
+    m_sChunkStagingPath = QString("%1/%2").arg(m_sDataPath).arg(CStrings::s_sPathAzeChunkPath);
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -142,6 +146,7 @@ bool CDatabase::init()
     QDir().mkpath(m_sObjectPath);
     QDir().mkpath(m_sStashPath);
     QDir().mkpath(m_sCachePath);
+    QDir().mkpath(m_sChunkStagingPath);
 
     return true;
 }
@@ -152,6 +157,17 @@ bool CDatabase::removeStash(const QString& sId)
 {
     QFile file(composeStashFileName(sId));
     return file.remove();
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/*!
+    Sweeps stale chunk staging folders using \a iRetentionSeconds as grace period. \br\br
+    Reports stale folders without deletion when \a bDryRun is true.
+*/
+bool CDatabase::cleanChunkStaging(bool bDryRun, qint64 iRetentionSeconds)
+{
+    return CChunkAssembler::cleanStale(m_sChunkStagingPath, iRetentionSeconds, bDryRun);
 }
 
 //-------------------------------------------------------------------------------------------------
