@@ -1,6 +1,6 @@
 [submodule "qt-plus"]
 	path = qt-plus
-	url = https://github.com/Jango73/qt-plus.git
+	url = git@github.com:Jango73/qt-plus.git
 	branch = master
 [submodule "AzeLib/sources/dtl"]
 	path = AzeLib/sources/dtl
