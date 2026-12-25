@@ -11,6 +11,7 @@ namespace Aze {
 CCommit::CCommit(QObject* parent)
     : CObject(parent)
     , m_bIsMerge(false)
+    , m_bLocalContentFallback(true)
 {
 }
 
@@ -28,6 +29,7 @@ CCommit* CCommit::clone(QObject* parent) const
 
     pResult->setId(m_sId);
     pResult->setIsMerge(m_bIsMerge);
+    pResult->setLocalContentFallback(m_bLocalContentFallback);
     pResult->setAuthor(m_sAuthor);
     pResult->setDate(m_sDate);
     pResult->setMessage(m_sMessage);
@@ -174,6 +176,10 @@ QByteArray CCommit::fileContent(CDatabase* pDatabase, QString sFileName)
     {
         return pDatabase->getObject(sId);
     }
+
+    // A missing path only falls back to the working folder when allowed
+    if (not m_mFiles.contains(sFileName) && not m_bLocalContentFallback)
+        return QByteArray();
 
     // If file not stored in database, return local file content
     QString sFullName = pDatabase->composeLocalFileName(sFileName);

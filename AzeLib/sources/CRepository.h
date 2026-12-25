@@ -269,9 +269,6 @@ public:
     //! Replaces symbols in sText with their actual value (if any)
     QString processKeywords(const QString& sText);
 
-    //! Places in iDelta the value of delta symbols in sText (if any)
-    QString processDeltas(const QString& sText, int& iDelta);
-
     //! Returns true when the stage carries merge parents from an unfinished merge
     bool isMergeInProgress();
 

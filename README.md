@@ -185,13 +185,18 @@ Shows a log of a branch.
 * `-c`, `--count <count>` : list `<count>` items.
 
 ### `diff`
-Shows a diff between two commits or files.
+Shows a diff between two revisions or for one file.
 ```
-    aze diff [<id-1>] [<id-2>]
+    aze diff [<revision-1>] [<revision-2>]
 ```
-* without argument : shows a diff between the tip commit and the working folder.
-* with one commit id : shows a diff between that commit and the working folder.
-* with two commit ids : shows a diff between those two commits.
+A revision is `tip`, `root`, a commit identifier, a first-parent ancestor delta such as `tip~1`, or one of three working tree revisions:
+* `staged` : content with the staged paths applied to the tip.
+* `unstaged` : content with the non-staged paths applied to the tip.
+* `worktree` : the full working tree, that is the union of `staged` and `unstaged`.
+
+* without argument : shows a diff between the tip commit and the worktree.
+* with one revision : shows a diff between that revision and the worktree.
+* with two revisions : shows a diff between those two revisions (`aze diff tip staged` for staged changes only, `aze diff tip unstaged` for non-staged changes only, `aze diff tip worktree` for both).
 * with a file name : shows a diff between the tip commit version and the working folder version of that file.
 
 ### `create-branch`

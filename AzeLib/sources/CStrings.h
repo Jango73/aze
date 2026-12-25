@@ -67,11 +67,14 @@ public:
     static const QString s_sParamRoot;
     static const QString s_sParamSize;
     static const QString s_sParamStage;
+    static const QString s_sParamStaged;
     static const QString s_sParamStash;
     static const QString s_sParamStashList;
     static const QString s_sParamSuccess;
     static const QString s_sParamTip;
     static const QString s_sParamType;
+    static const QString s_sParamUnstaged;
+    static const QString s_sParamWorktree;
     static const QString s_sParamUser;
 
     static const QString s_sPathAzeBranchPath;

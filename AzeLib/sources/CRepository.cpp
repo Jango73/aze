@@ -839,25 +839,6 @@ QString CRepository::processKeywords(const QString& sText)
 
 //-------------------------------------------------------------------------------------------------
 
-QString CRepository::processDeltas(const QString& sText, int& iDelta)
-{
-    iDelta = 0;
-
-    if (sText.contains("~"))
-    {
-        QStringList lValues = sText.split("~");
-
-        if (lValues.count() > 1)
-            iDelta = lValues[1].toInt();
-
-        return lValues[0];
-    }
-
-    return sText;
-}
-
-//-------------------------------------------------------------------------------------------------
-
 QString CRepository::diffWorkingDirectory()
 {
     QStringList lLooseFiles = getLooseFiles();

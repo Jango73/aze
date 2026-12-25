@@ -64,12 +64,15 @@ const QString CStrings::s_sParamResult                          = "result";
 const QString CStrings::s_sParamRoot                            = "root";
 const QString CStrings::s_sParamSize                            = "size";
 const QString CStrings::s_sParamStage                           = "stage";
+const QString CStrings::s_sParamStaged                          = "staged";
 const QString CStrings::s_sParamStash                           = "stash";
 const QString CStrings::s_sParamStashList                       = "stashList";
 const QString CStrings::s_sParamSuccess                         = "success";
 const QString CStrings::s_sParamTip                             = "tip";
 const QString CStrings::s_sParamType                            = "type";
+const QString CStrings::s_sParamUnstaged                        = "unstaged";
 const QString CStrings::s_sParamUser                            = "user";
+const QString CStrings::s_sParamWorktree                        = "worktree";
 
 const QString CStrings::s_sPathAzeBranchPath                    = "branches";
 const QString CStrings::s_sPathAzeCommitPath                    = "commits";

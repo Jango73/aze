@@ -109,7 +109,8 @@ public:
         eAliasLoop                            = 0x52,
         eNoCommitIdGiven                      = 0x53,
         eUnknownCommit                        = 0x54,
-        eCouldNotMoveTip                      = 0x55
+        eCouldNotMoveTip                      = 0x55,
+        eInvalidRevision                      = 0x56
     };
 
     Q_ENUM(EErrorCode)

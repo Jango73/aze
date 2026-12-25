@@ -100,6 +100,7 @@ QString CError::message(EErrorCode eCode)
     case eNoCommitIdGiven: return tr("No commit identifier given.");
     case eUnknownCommit: return tr("Unknown commit: %1.");
     case eCouldNotMoveTip: return tr("Could not move tip.");
+    case eInvalidRevision: return tr("Invalid revision: %1.");
     }
 
     return tr("Generic error.");
@@ -192,7 +193,7 @@ CError::EErrorCode CError::fromResultNode(const CXMLNode& xNode)
     if (bOk == false)
         return eGeneric;
 
-    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eCouldNotMoveTip))
+    if (iCode >= static_cast<int>(eNone) && iCode <= static_cast<int>(eInvalidRevision))
         return static_cast<EErrorCode>(iCode);
 
     return eGeneric;

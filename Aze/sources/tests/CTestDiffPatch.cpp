@@ -3,8 +3,10 @@
 #include <QDir>
 
 // AzeLib
+#include "CError.h"
 #include "CRepository.h"
 #include "CUtils.h"
+#include "commands/CDiffCommand.h"
 
 // Application
 #include "../common/CConstants.h"
@@ -150,6 +152,94 @@ void CTestDiffPatch::testDiff()
 
     sDiffFile2 = exec({ CConstants::s_sSwitchDiff, sFile2Path });
     QVERIFY(sDiffFile2 == sExpFile2);
+}
+
+//-------------------------------------------------------------------------------------------------
+
+/***************************************************************************/
+/*!
+* \brief Tests staged, unstaged and worktree revision notation.
+*/
+/***************************************************************************/
+void CTestDiffPatch::testWorkingRevisions()
+{
+    QString sFileA = "Files/RevA.txt";
+    QString sFileB = "Files/RevB.txt";
+    QString sFileC = "Files/RevC.txt";
+    QString sFileD = "Files/RevD.txt";
+    QString sFileE = "Files/RevE.txt";
+
+    QString sA1("A1\n--");
+    QString sA2("A2\n--");
+    QString sB1("B1\n--");
+    QString sB2("B2\n--");
+    QString sC1("C1\n--");
+    QString sD1("D1\n--");
+    QString sE1("E1\n--");
+
+    QString sExpA = Aze::CUtils::fileDiffHeader(sFileA, sFileA) + "@@ -1,2 +1,2 @@\n-A1\n+A2\n --\n";
+    QString sExpAReverse = Aze::CUtils::fileDiffHeader(sFileA, sFileA) + "@@ -1,2 +1,2 @@\n-A2\n+A1\n --\n";
+    QString sExpB = Aze::CUtils::fileDiffHeader(sFileB, sFileB) + "@@ -1,2 +1,2 @@\n-B1\n+B2\n --\n";
+    QString sExpCDeleted = Aze::CUtils::fileDiffHeader(sFileC, sFileC) + "@@ -1,2 +1,1 @@\n-C1\n---\n+\n";
+    QString sExpCAdded = Aze::CUtils::fileDiffHeader(sFileC, sFileC) + "@@ -1,1 +1,2 @@\n-\n+C1\n+--\n";
+    QString sExpDAdded = Aze::CUtils::fileDiffHeader(sFileD, sFileD) + "@@ -1,1 +1,2 @@\n-\n+D1\n+--\n";
+    QString sExpDRemoved = Aze::CUtils::fileDiffHeader(sFileD, sFileD) + "@@ -1,2 +1,1 @@\n-D1\n---\n+\n";
+    QString sExpEAdded = Aze::CUtils::fileDiffHeader(sFileE, sFileE) + "@@ -1,1 +1,2 @@\n-\n+E1\n+--\n";
+
+    QString sStagedOnly = sExpA + sExpDAdded + sExpCDeleted;
+    QString sUnstagedOnly = sExpB + sExpEAdded;
+    QString sFullTree = sExpA + sExpB + sExpDAdded + sExpEAdded + sExpCDeleted;
+    QString sStagedAgainstUnstaged = sExpAReverse + sExpB + sExpCAdded + sExpEAdded + sExpDRemoved;
+
+    INIT();
+
+    QVERIFY(createFile(sFileA, sA1));
+    QVERIFY(createFile(sFileB, sB1));
+    QVERIFY(createFile(sFileC, sC1));
+    STAGE(sFileA, sFileB, sFileC);
+    COMMIT("R1");
+
+    // Clean working folder: all three targets match the tip
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip staged" }) == expectedCode(Aze::CError::eNone));
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip unstaged" }) == expectedCode(Aze::CError::eNone));
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip worktree" }) == expectedCode(Aze::CError::eNone));
+
+    // Staged: modification, addition and deletion
+    QVERIFY(createFile(sFileA, sA2));
+    STAGE(sFileA);
+    QVERIFY(createFile(sFileD, sD1));
+    STAGE(sFileD);
+    QVERIFY(deleteFile(sFileC));
+    STAGE(sFileC);
+
+    // Non-staged: modification and addition
+    QVERIFY(createFile(sFileB, sB2));
+    QVERIFY(createFile(sFileE, sE1));
+
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip staged" }) == sStagedOnly);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip unstaged" }) == sUnstagedOnly);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip worktree" }) == sFullTree);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff }) == sFullTree);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "tip" }) == sFullTree);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "staged worktree" }) == sUnstagedOnly);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "staged unstaged" }) == sStagedAgainstUnstaged);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "unstaged" }) == sStagedOnly);
+    QVERIFY(exec({ CConstants::s_sSwitchDiff, "worktree" }) == expectedCode(Aze::CError::eNone));
+
+    // AzeLib resolves every revision through the same notation
+    Aze::CRepository oRepository(m_sRootPath, nullptr, true);
+    QString sResult;
+    QCOMPARE(Aze::CDiffCommand(&oRepository, "staged", "tip", &sResult).execute(), Aze::CError::eNone);
+    QVERIFY(sResult == sExpAReverse + sExpCAdded + sExpDRemoved);
+
+    const QStringList lInvalidRevisions = { "staged~1", "unstaged~1", "worktree~1", "tip~abc", "tip~1~2", "~1" };
+
+    for (const QString& sRevision : lInvalidRevisions)
+    {
+        QCOMPARE(Aze::CDiffCommand(&oRepository, sRevision, "tip", &sResult).execute(), Aze::CError::eInvalidRevision);
+    }
+
+    QCOMPARE(Aze::CDiffCommand(&oRepository, "tip", "no-such-revision", &sResult).execute(), Aze::CError::eUnknownCommit);
 }
 
 //-------------------------------------------------------------------------------------------------

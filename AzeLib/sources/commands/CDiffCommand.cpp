@@ -1,10 +1,10 @@
 
 // Qt
-#include <QDebug>
-#include <QDir>
+#include <QFile>
 
 // Application
 #include "CDiffCommand.h"
+#include "../commits/CRevision.h"
 #include "../CRepository.h"
 #include "../CUtils.h"
 
@@ -24,13 +24,6 @@ CDiffCommand::CDiffCommand(CRepository* pRepository, const QString& sFirst, cons
 
 CError::EErrorCode CDiffCommand::execute()
 {
-    QString sObject1 = m_sFirst;
-    QString sObject2 = m_sSecond;
-    int iDelta1 = 0;
-    int iDelta2 = 0;
-    bool bWorkOnCommits = false;
-
-    // Check presence of current branch
     if (m_pRepository->currentBranch().isNull())
     {
         m_pRepository->tellError(CError::eNoCurrentBranch);
@@ -43,97 +36,102 @@ CError::EErrorCode CDiffCommand::execute()
         return CError::eNoTipCommit;
     }
 
-    if (sObject1.isEmpty() && sObject2.isEmpty())
+    int iDelta1 = 0;
+    int iDelta2 = 0;
+    CCommit* pCommit1 = nullptr;
+    CCommit* pCommit2 = nullptr;
+
+    CError::EErrorCode eCode = CRevision::resolve(m_pRepository, m_sFirst, this, pCommit1, iDelta1);
+
+    if (eCode != CError::eNone)
+        return eCode;
+
+    eCode = CRevision::resolve(m_pRepository, m_sSecond, this, pCommit2, iDelta2);
+
+    if (eCode != CError::eNone)
+        return eCode;
+
+    if (IS_NULL(pCommit1) && IS_NULL(pCommit2))
     {
-        sObject1 = m_pRepository->currentBranch()->tipCommitId();
-    }
-
-    // Get deltas if any
-    sObject1 = m_pRepository->processDeltas(sObject1, iDelta1);
-    sObject2 = m_pRepository->processDeltas(sObject2, iDelta2);
-
-    // Process special keywords
-    sObject1 = m_pRepository->processKeywords(sObject1);
-    sObject2 = m_pRepository->processKeywords(sObject2);
-
-    // Get file paths of both commits (does not mean they exist)
-    QString sCommitFileName1 = m_pRepository->database()->composeCommitFileName(sObject1);
-    QString sCommitFileName2 = m_pRepository->database()->composeCommitFileName(sObject2);
-
-    // Work on commits if both object names are existing files
-    if (QFile(sCommitFileName1).exists() && QFile(sCommitFileName2).exists())
-    {
-        bWorkOnCommits = true;
-    }
-
-    // Work on commits if object 1 is an existing file and object 2 is empty
-    // We assume object 2 to be current stage
-    if (QFile(sCommitFileName1).exists() && sObject2.isEmpty())
-    {
-        bWorkOnCommits = true;
-    }
-
-    // Work on commits if object 2 is an existing file and object 1 is empty
-    // We assume object 1 to be current stage
-    if (sObject1.isEmpty() && QFile(sCommitFileName2).exists())
-    {
-        bWorkOnCommits = true;
-    }
-
-    // The provided object(s) is a(are) commit(s)
-    if (bWorkOnCommits)
-    {
-        CCommit* pCommit1 = nullptr;
-        CCommit* pCommit2 = nullptr;
-
-        if (not sObject1.isEmpty() && not sObject2.isEmpty())
+        if (m_sFirst.isEmpty() && m_sSecond.isEmpty())
         {
-            pCommit1 = m_pRepository->commitFunctions()->loadCommit(sObject1, this);
-            pCommit2 = m_pRepository->commitFunctions()->loadCommit(sObject2, this);
+            eCode = CRevision::resolve(m_pRepository, CStrings::s_sParamTip, this, pCommit1, iDelta1);
+
+            if (eCode != CError::eNone)
+                return eCode;
+
+            eCode = CRevision::resolve(m_pRepository, CStrings::s_sParamWorktree, this, pCommit2, iDelta2);
+
+            if (eCode != CError::eNone)
+                return eCode;
         }
-        else if (not sObject1.isEmpty() && sObject2.isEmpty())
+        else
         {
-            if (m_pRepository->stagingCommit().isNull())
-                return CError::eNoStagingCommit;
-
-            pCommit1 = m_pRepository->commitFunctions()->loadCommit(sObject1, this);
-            pCommit2 = m_pRepository->commitFunctions()->folderAsCommit(this);
-        }
-        else if (sObject1.isEmpty() && not sObject2.isEmpty())
-        {
-            if (m_pRepository->stagingCommit().isNull())
-                return CError::eNoStagingCommit;
-
-            pCommit1 = m_pRepository->commitFunctions()->loadCommit(sObject2, this);
-            pCommit2 = m_pRepository->commitFunctions()->folderAsCommit(this);
-        }
-
-        if (not IS_NULL(pCommit1) && not IS_NULL(pCommit2))
-        {
-            m_pRepository->commitFunctions()->diffCommits(*m_pResult, pCommit1, pCommit2, QStringList(), iDelta1, iDelta2);
+            return diffFile();
         }
     }
     else
     {
-        QString sFileName = sObject1;
-        QString sFileName2 = m_pRepository->database()->composeLocalFileName(sFileName);
-
-        if (not QFile(sFileName2).exists())
+        if (IS_NULL(pCommit1))
         {
-            m_pRepository->tellError(CError::eNoSuchFile, sFileName);
-            return CError::eNoSuchFile;
+            if (m_sFirst.isEmpty())
+            {
+                eCode = CRevision::resolve(m_pRepository, CStrings::s_sParamWorktree, this, pCommit1, iDelta1);
+
+                if (eCode != CError::eNone)
+                    return eCode;
+            }
+            else
+            {
+                m_pRepository->tellError(CError::eUnknownCommit, m_sFirst);
+                return CError::eUnknownCommit;
+            }
         }
 
-        QString sId2 = m_pRepository->tipCommit()->files()[sObject1].id();
+        if (IS_NULL(pCommit2))
+        {
+            if (m_sSecond.isEmpty())
+            {
+                eCode = CRevision::resolve(m_pRepository, CStrings::s_sParamWorktree, this, pCommit2, iDelta2);
 
-        if (sId2.isEmpty())
-            return CError::eNoSuchFile;
-
-        QString sText1 = m_pRepository->tipCommit()->fileContent(m_pRepository->database(), sFileName);
-        QString sText2 = CUtils::getTextFileContent(sFileName2);
-
-        m_pRepository->commitFunctions()->diffText(*m_pResult, sFileName, sText1, sText2);
+                if (eCode != CError::eNone)
+                    return eCode;
+            }
+            else
+            {
+                m_pRepository->tellError(CError::eUnknownCommit, m_sSecond);
+                return CError::eUnknownCommit;
+            }
+        }
     }
+
+    m_pRepository->commitFunctions()->diffCommits(*m_pResult, pCommit1, pCommit2, QStringList(), iDelta1, iDelta2);
+
+    return CError::eNone;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+CError::EErrorCode CDiffCommand::diffFile()
+{
+    QString sFileName = m_sFirst;
+    QString sFileName2 = m_pRepository->database()->composeLocalFileName(sFileName);
+
+    if (not QFile(sFileName2).exists())
+    {
+        m_pRepository->tellError(CError::eNoSuchFile, sFileName);
+        return CError::eNoSuchFile;
+    }
+
+    QString sId2 = m_pRepository->tipCommit()->files()[sFileName].id();
+
+    if (sId2.isEmpty())
+        return CError::eNoSuchFile;
+
+    QString sText1 = m_pRepository->tipCommit()->fileContent(m_pRepository->database(), sFileName);
+    QString sText2 = CUtils::getTextFileContent(sFileName2);
+
+    m_pRepository->commitFunctions()->diffText(*m_pResult, sFileName, sText1, sText2);
 
     return CError::eNone;
 }

@@ -35,6 +35,7 @@ public:
     //-------------------------------------------------------------------------------------------------
 
     Q_FAST_PROPERTY(bool, b, isMerge, IsMerge)
+    Q_FAST_PROPERTY(bool, b, localContentFallback, LocalContentFallback)
     Q_FAST_PROPERTY(QString, s, author, Author)
     Q_FAST_PROPERTY(QString, s, message, Message)
     Q_FAST_PROPERTY(QStringList, l, parents, Parents)

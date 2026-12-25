@@ -22,7 +22,7 @@ public:
     // Constructor
     //-------------------------------------------------------------------------------------------------
 
-    CDiffCommand(CRepository* pRepository, const QString& sAuthor, const QString& sMessage, QString* pResult);
+    CDiffCommand(CRepository* pRepository, const QString& sFirst, const QString& sSecond, QString* pResult);
 
     //-------------------------------------------------------------------------------------------------
     // Control methods
@@ -30,6 +30,13 @@ public:
 
     //!
     virtual CError::EErrorCode execute() override;
+
+    //-------------------------------------------------------------------------------------------------
+    // Helper methods
+    //-------------------------------------------------------------------------------------------------
+
+    //! Shows the diff between the tip version and the working folder version of the first operand
+    CError::EErrorCode diffFile();
 
     //-------------------------------------------------------------------------------------------------
     // Properties

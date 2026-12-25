@@ -8,6 +8,7 @@ set(AZELIB_SOURCES
     sources/commits/CCommitFunctions.cpp
     sources/commits/CCommitMergeFunctions.cpp
     sources/commits/CCommitTreeList.cpp
+    sources/commits/CRevision.cpp
     sources/CEnums.cpp
     sources/CError.cpp
     sources/CFileHashCache.cpp
@@ -88,6 +89,7 @@ set(AZELIB_HEADERS
     sources/commits/CCommitFunctions.h
     sources/commits/CCommitMergeFunctions.h
     sources/commits/CCommitTreeList.h
+    sources/commits/CRevision.h
     sources/CEnums.h
     sources/CError.h
     sources/CFileHashCache.h

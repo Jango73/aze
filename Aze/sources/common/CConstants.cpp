@@ -162,7 +162,7 @@ void CConstants::initCommandMap()
     s_mHelp[CConstants::s_sSwitchCreateTag]             = tr("Creates a tag from the current branch tip.");
     s_mHelp[CConstants::s_sSwitchDeleteBranch]          = tr("Deletes a branch. Use --force to delete a branch not merged into the current branch.");
     s_mHelp[CConstants::s_sSwitchDeleteTag]             = tr("Deletes a tag. Use --force to delete a tag not merged into the current branch.");
-    s_mHelp[CConstants::s_sSwitchDiff]                  = tr("Shows a diff between two commits or files.");
+    s_mHelp[CConstants::s_sSwitchDiff]                  = tr("Shows a diff between two revisions (tip, root, ~N, staged, unstaged, worktree or a commit id) or for one file.");
     s_mHelp[CConstants::s_sSwitchDump]                  = tr("Dumps the content of a database object.");
     s_mHelp[CConstants::s_sSwitchHelp]                  = tr("Shows the help text.");
     s_mHelp[CConstants::s_sSwitchInitRepository]        = tr("Makes the current directory an Aze repository.");
