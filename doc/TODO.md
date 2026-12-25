@@ -85,7 +85,7 @@
 - [ ] TODO-070 - Define submodule or nested repository linkage because repositories cannot compose and nested `.aze` folders have no specified behavior.
 
 ## Diff, patch and export
-- [ ] TODO-071 - Extend `diff` with staged comparison and summary output (`--cached`, `--stat`) because `diff` compares tip against working folder or two commits only.
+- [ ] TODO-071 - Define a revision notation in Aze's own vocabulary (alongside `tip`, `root` and `~N`) with three explicit targets: staged content, non-staged content, and their union (the full working tree), so `diff` and other operations taking revisions can address staged only, non-staged only, or staged plus non-staged without Git-style switches such as `--cached`, because Aze has no Git index and its stage is a commit-like overlay distinct from the working folder.
 - [ ] TODO-072 - Extend `log` with filters by author, message text, date range and file path plus one line output because `log` supports only branch selection, graph display and pagination.
 - [ ] TODO-073 - Add commit series export and import (`format-patch`, `archive`, `bundle`) because `patch` applies a working folder diff and history cannot be exchanged as files.
 
